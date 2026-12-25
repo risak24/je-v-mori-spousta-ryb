@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kolik jich je?</title>
+<script>
+// Vzhled se nastaví ještě před vykreslením, aby stránka neproblikla. Úložiště může být zakázané.
+try { const v = localStorage.getItem('partneri-vzhled'); if (v === 'light' || v === 'dark') document.documentElement.style.colorScheme = v; } catch { /* zůstane podle systému */ }
+</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#161615);--card:light-dark(#fff,#201f1e);--ink:light-dark(#1c1b1a,#f3f1ec);
 --muted:light-dark(#625f59,#aeaaa1);--line:light-dark(#dedbd3,#3a3835);--bar:light-dark(#2a78d6,#3987e5);--track:light-dark(#edebe5,#2b2a28);--soft:light-dark(#e8f0fb,#1d2d42)}
@@ -45,12 +49,15 @@ a{color:light-dark(#1c5cab,#86b6ef)}
 .btn:hover{background:var(--soft)}.akce{margin-top:18px}
 #porTab th,#porTab td{width:36%;overflow-wrap:anywhere}#porTab th:first-child,#porTab td:first-child{width:28%;color:var(--muted);font-weight:400}
 #porTab .cislo td{font-size:20px;font-weight:700}#porTab .cislo td:first-child{font-size:14px}
+.hlava{display:flex;justify-content:space-between;align-items:start;gap:12px 24px;flex-wrap:wrap}
+.vzhled{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}.vzhled select{width:auto;color:var(--ink);background:var(--card)}
 </style>
 </head>
 <body>
 <main>
-<h1>Kolik jich je?</h1>
-<p class="muted">Odhad, kolik lidí v Česku odpovídá tvým představám. Vše se počítá jen v tomto prohlížeči.</p>
+<div class="hlava"><div><h1>Kolik jich je?</h1>
+<p class="muted">Odhad, kolik lidí v Česku odpovídá tvým představám. Vše se počítá jen v tomto prohlížeči.</p></div>
+<label class="vzhled">Vzhled <select id="vzhled" autocomplete="off"><option value="">podle systému</option><option value="light">světlý</option><option value="dark">tmavý</option></select></label></div>
 <div class="grid">
 <form class="card" id="f">
   <fieldset><legend>Hledám</legend>
@@ -479,6 +486,12 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     }
     $('zprava').textContent = !ok ? 'Kopírování se nepovedlo. Zkopíruj adresu nahoře v prohlížeči, je v ní totéž.'
       : 'Odkaz je zkopírovaný.' + (location.protocol === 'file:' ? ' Funguje jen na tomto počítači, protože appku máš jako soubor.' : '');
+  });
+  $('vzhled').value = document.documentElement.style.colorScheme;
+  $('vzhled').addEventListener('change', e => {
+    const v = e.target.value;
+    document.documentElement.style.colorScheme = v;
+    try { v ? localStorage.setItem('partneri-vzhled', v) : localStorage.removeItem('partneri-vzhled'); } catch { /* platí jen do zavření */ }
   });
   $('kVysledku').addEventListener('click', e => { e.preventDefault(); $('vysledek').scrollIntoView(); });
   window.addEventListener('hashchange', () => { zAdresy(); kresli(); });
