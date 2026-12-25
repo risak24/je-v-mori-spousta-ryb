@@ -1,4 +1,4 @@
-# Kolik jich je?
+# Je v moři spousta ryb?
 
 Zadáš, jakého partnera nebo partnerku hledáš, a appka odhadne, kolik takových lidí v ČR žije.
 
