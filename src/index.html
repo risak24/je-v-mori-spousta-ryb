@@ -84,6 +84,9 @@ a{color:light-dark(#1c5cab,#86b6ef)}
       <li>Kouření, posilování a BMI neznám po krajích, používám průměr ČR podle věku, pohlaví a vzdělání.</li>
       <li>Vyučené a maturanty průzkum o cvičení nerozlišuje, mají stejný podíl.</li>
       <li>Výška, postava a kouření jsou v rámci stejného věku, pohlaví a vzdělání brané jako nezávislé.</li>
+      <li>Rodinný stav neznám podle vzdělání, takže třeba „svobodný s vysokou školou“ je méně přesné.</li>
+      <li>Nekuřák je ten, kdo nekouří tabák. Může používat elektronické cigarety nebo nikotinové sáčky.</li>
+      <li>Výška platí pro 18 let věku, takže vysokých starších lidí je ve skutečnosti o něco méně.</li>
       <li>Rozmezí je hrubý odhad nejistoty, ne statistický interval spolehlivosti.</li>
     </ul></details></section>
 </div></div>
@@ -150,7 +153,7 @@ a{color:light-dark(#1c5cab,#86b6ef)}
 
     $('funnel').replaceChildren(...t.map((x, i) => {
       const s = el('div', 'step'), top = el('div', 'top'), l = el('span', '', NAZEV[x.krok]), tr = el('div', 'track'), fi = el('div', 'fill');
-      l.append(el('span', 'tag', TVRDA[x.krok])); top.append(l, el('b', '', fmt(x.n)));
+      l.append(el('span', 'tag', x.krok === 'vztah' && p.jenVolni ? 'dopočet' : TVRDA[x.krok])); top.append(l, el('b', '', fmt(x.n)));
       fi.style.width = (t[0].n ? x.n / t[0].n * 100 : 0) + '%'; tr.append(fi); s.append(top, tr);
       if (i) s.title = `Po této podmínce zbývá ${nf1.format(t[i - 1].n ? x.n / t[i - 1].n * 100 : 0)} % z předchozího kroku`;
       return s;
