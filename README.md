@@ -18,6 +18,7 @@ Všechny zdroje jsou veřejné. Obnova: stáhni soubory do jedné složky pod uv
 | `oby25.csv` | [ČSÚ OBY02B](https://data.csu.gov.cz/opendata/sady/OBY02B/distribuce/csv) (690 MB), jen řádky roku 2025 pro ČR a kraje, bez hlavičky: `grep '"2025","2025"' OBY02B.csv \| grep -E '"CZ0[0-9]{2}"\|"CZ"'` |
 | `vzd_vek.csv` | [Sčítání 2021](https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data), `sldb2021_vzdelani_vek_pohlavi.csv` |
 | `stav_vek1.csv` | totéž, `sldb2021_stav_vek1_pohlavi.csv` |
+| `mar.json` | Eurostat API `demo_pjanmarsta`, `geo=CZ&sinceTimePeriod=2024`: rodinný stav k 1. 1. 2025 (kraje mají profil ze sčítání) |
 | `fe.json`, `mh.json` | Eurostat API (`…/statistics/1.0/data/<kód>?geo=CZ&lang=EN`), `cens_21fe_r2` a `cens_21mh` |
 | `es_hlth_ehis_pe9e.json`, `…_bm1e.json`, `…_sk1e.json` | Eurostat API, EHIS 2019: posilování, BMI, kouření |
 | `h1.csv` | [Výška podle ročníku, NCD-RisC](https://ourworldindata.org/grapher/average-height-by-year-of-birth) (OWID, `.csv?csvType=filtered&country=~CZE`) |

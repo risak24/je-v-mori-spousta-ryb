@@ -95,6 +95,18 @@ test('děti: vztah a děti dají totéž bez ohledu na pořadí v trychtýři', 
   near(t.at(-1), C.pocet(D, p), 1e-12);
   t.slice(1).forEach((n, i) => assert.ok(n <= t[i]));
 });
+// Eurostat demo_pjanmarsta, ČR k 1. 1. 2025, podíl svobodných
+test('rodinný stav odpovídá evidenci k 1. 1. 2025', () => {
+  for (const [pohlavi, vekOd, vekDo, c] of [['M', 30, 34, 0.645], ['M', 40, 44, 0.422], ['M', 50, 54, 0.208], ['F', 30, 34, 0.498], ['F', 40, 44, 0.293]]) {
+    const p = P({ pohlavi, vekOd, vekDo }), r = C.pocet(D, { ...p, stavy: [true, false, false, false] }) / C.pocet(D, p);
+    assert.ok(Math.abs(r - c) < 0.012, `${pohlavi} ${vekOd}: ${r} vs ${c}`);
+  }
+});
+test('rozmezí nikdy nepřesáhne počet lidí daného věku a místa', () => {
+  const p = P({ pohlavi: 'F', vyskaOd: 150, vyskaDo: 200, vzdelani: 1 });
+  assert.ok(C.rozmezi(D, p)[1] <= C.pocet(D, p, []));
+  const n = C.pocet(D, P()); assert.deepEqual(C.rozmezi(D, P()), [n, n]);
+});
 test('rozmezí obklopuje odhad, prázdný výběr nespadne', () => {
   const [lo, hi] = C.rozmezi(D, CHAT), n = C.pocet(D, CHAT);
   assert.ok(lo < n && n < hi);

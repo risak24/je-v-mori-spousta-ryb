@@ -123,6 +123,28 @@ for s in "MF":
         out.append(line)
     D["volny"][s] = out
 
+# --- rodinný stav k 1. 1. 2025: krajský profil ze sčítání posunutý na celostátní podíly z evidence ---
+# („volny“ výše je podíl uvnitř nesezdaných v roce 2021, proto se počítá ještě z původních dat)
+MAR = {"SIN": 0, "DIV": 1, "DISLUN": 1, "WID": 2, "DTHLUN": 2, "MAR": 3, "REP": 3}
+nat = defaultdict(lambda: [0] * 4)
+for r, v in eurostat("mar.json"):
+    if r["time"] == "2025" and r["sex"] in "MF" and r["marsta"] in MAR and r["age"][1:].isdigit():
+        nat[r["sex"], int(r["age"][1:])][MAR[r["marsta"]]] += v
+for s in "MF":
+    for i, a in enumerate(AGES):
+        cil = nat[s, a]
+        if sum(cil) < 1000:
+            continue
+        cil = share(cil, 6)
+        w = [D["pop"][s][k][i] for k in range(len(kraje))]
+        tab = [D["stav"][s][k][i] for k in range(len(kraje))]
+        # iterace: řádky dají 1, vážený průměr krajů dá celostátní podíl
+        for _ in range(8):
+            now = [sum(x * t[q] for x, t in zip(w, tab)) / sum(w) for q in range(4)]
+            tab = [share([t[q] * cil[q] / now[q] if now[q] else 0 for q in range(4)], 6) for t in tab]
+        for k, t in enumerate(tab):
+            D["stav"][s][k][i] = [round(x, 4) for x in t]
+
 # --- EHIS 2019 (posilování, BMI, kouření) + NAUTA 2025 ---
 BANDS = ["Y18-24", "Y25-34", "Y35-44", "Y45-54", "Y55-64", "Y65-74", "Y_GE75"]
 LIM = [(18, 24), (25, 34), (35, 44), (45, 54), (55, 64), (65, 74), (75, 100)]
@@ -310,6 +332,14 @@ for s in "MF":
     best = min((err(sc / 100, c / 100), sc / 100, c / 100) for sc in range(88, 106) for c in range(80, 106, 2))
     D["mzdaKal"][s] = best[1:]
     print("kalibrace mezd", s, best[1:], "střední odchylka", round(math.sqrt(best[0] / len(target)), 4))
+
+# zaokrouhlené podíly musí dát přesně 1, jinak by podmínka mohla lidi „přidat“
+for tab in ("edu", "stav"):
+    for s in "MF":
+        for kraj in D[tab][s]:
+            for v in kraj:
+                j = v.index(max(v))
+                v[j] = round(1 - sum(x for i, x in enumerate(v) if i != j), 4)
 
 OUT.write_text("// Vygenerováno: tools/pripravit_data.py – neupravovat ručně\n(function (g) {\n  g.PARTNERI_DATA = "
                + json.dumps(D, ensure_ascii=False, separators=(",", ":"))

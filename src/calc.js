@@ -120,6 +120,7 @@
   function rozmezi(D, p) {
     const akt = aktivni(p), n = pocet(D, p, akt);
     if (!n) return [0, 0];
+    if (!akt.length) return [n, n];     // jen věk a místo: počet podle ČSÚ, žádný odhad
     // základ: podíly z roku 2021 na populaci 2025; a předpoklad nezávislosti podmínek
     const zaklad = 0.03 ** 2 + 0.08 ** 2 * Math.max(0, akt.length - 1);
     let lo = zaklad, hi = zaklad;
@@ -128,8 +129,8 @@
       lo += Math.min(0, ...d) ** 2; hi += Math.max(0, ...d) ** 2;
     }
     // podíl „svaly jsou vidět“ je můj odhad (40 %, reálně asi 25–60 %)
-    if (p.postava === 'svaly') { lo += Math.log(25 / 40) ** 2; hi += Math.log(60 / 40) ** 2; }
-    return [n * Math.exp(-Math.sqrt(lo)), n * Math.exp(Math.sqrt(hi))];
+    if (p.postava === 'svaly') { lo += Math.log(25 / 40) ** 2; hi += Math.log(Math.max(1, Math.min(60 / 40, 100 / p.svalyPct))) ** 2; }
+    return [n * Math.exp(-Math.sqrt(lo)), Math.min(pocet(D, p, []), n * Math.exp(Math.sqrt(hi)))];
   }
 
   function trychtyr(D, p) {
