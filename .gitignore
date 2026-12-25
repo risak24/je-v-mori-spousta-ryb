@@ -1,0 +1,7 @@
+node_modules/
+__pycache__/
+*.log
+.env
+.claude/settings.local.json
+# surová data (přes 2 GB) do repa nepatří
+/raw/
