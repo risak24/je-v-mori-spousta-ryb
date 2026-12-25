@@ -3,7 +3,12 @@
   'use strict';
   const SD = { M: 6.8, F: 6.2 };            // směrodatná odchylka výšky (cm), viz README
   const LIM = [24, 34, 44, 54, 64, 74, 100]; // horní meze věkových skupin z průzkumů
-  const FILTRY = ['vyska', 'vzdelani', 'vztah', 'postava', 'koureni'];
+  const FILTRY = ['vyska', 'vzdelani', 'vztah', 'postava', 'koureni', 'prijem', 'deti'];
+  // „Bezdětní 2025“ (VÚPSV, Zpráva o rodině 2026, graf 7.2), věk 25–29, 30–34, 35–39, 40–44; zbytek do 1 neví nebo neodpověděl
+  const PLANY = {
+    chce: { M: [0.72, 0.69, 0.59, 0.53], F: [0.76, 0.60, 0.51, 0.39] },
+    nechce: { M: [0.12, 0.18, 0.21, 0.26], F: [0.13, 0.27, 0.34, 0.52] }
+  };
 
   // distribuční funkce normálního rozdělení (Abramowitz–Stegun 7.1.26)
   function cdf(z) {
@@ -14,6 +19,32 @@
   const clamp = x => Math.min(1, Math.max(0, x));
   const eduSurvey = e => (e === 3 ? 2 : e === 0 ? 0 : 1);
 
+  // Podíl zaměstnanců se mzdou aspoň `x`: percentily ČSÚ převedené na normální škálu, mezi nimi přímka
+  function nadMzdou(D, q, x, zuzeni) {
+    const l = q[3] + (Math.log(x) - q[3]) / zuzeni, z = D.mzdaZ;
+    let i = 0;
+    while (i < z.length - 2 && l > q[i + 1]) i++;
+    return 1 - cdf(z[i] + (l - q[i]) / (q[i + 1] - q[i]) * (z[i + 1] - z[i]));
+  }
+  // Podíl všech lidí (včetně nepracujících) s hrubým příjmem z práce aspoň `x`
+  function prijem(D, s, k, age, e, x) {
+    if (age >= 75) return 0;
+    const v = Math.min(9, Math.max(0, Math.floor(age / 5) - 4)), [posun, zuzeni] = D.mzdaKal[s];
+    const nad = j => nadMzdou(D, D.mzdaQ[j], x / (D.mzdaVek[s][v][j] * D.mzdaKraj[s][k] * posun), zuzeni);
+    const bc = D.mzdaBc[v];
+    return D.prace[s][Math.floor(age / 5) - 3][eduSurvey(e)] * (e < 3 ? nad(e) : bc * nad(3) + (1 - bc) * nad(4));
+  }
+
+  // Podíl lidí daného věku, vzdělání a stavu, kteří splní podmínku na děti (u.deti posouvá podíl bezdětných)
+  function deti(D, s, age, e, q, volba, u) {
+    const bez = clamp(D.bezdeti[s][age - D.vekOd][e][q] * (u.deti || 1));
+    if (volba === 'ma') return 1 - bez;
+    if (volba === 'nema') return bez;
+    // ženy od 50 let bereme tak, že děti mít už nemohou
+    if (s === 'F' && age >= 50) return volba === 'chce' ? 0 : bez;
+    return bez * clamp(PLANY[volba][s][Math.min(3, Math.max(0, Math.floor(age / 5) - 5))] * (u.plan || 1));
+  }
+
   // Které podmínky uživatel opravdu zadal
   function aktivni(p) {
     return FILTRY.filter(f => ({
@@ -21,7 +52,9 @@
       vzdelani: p.vzdelani > 0,
       vztah: p.jenVolni || p.stavy.some(x => !x),
       postava: p.postava !== 'any',
-      koureni: p.nekurak
+      koureni: p.nekurak,
+      prijem: p.prijemOd > 0,
+      deti: p.deti !== 'any'
     })[f]);
   }
 
@@ -48,11 +81,16 @@
         for (let e = 0; e < 4; e++) {
           if (on('vzdelani') && e < p.vzdelani) continue;
           let w = n * pe[e] * h;
-          if (on('vztah')) {
-            const f = p.jenVolni ? clamp(D.volny[s][b5][eduSurvey(e)] * (u.vztah || 1)) : 1;
+          if (on('vztah') || on('deti')) {
+            // rodinný stav a děti spolu souvisejí, proto se sčítá přes jednotlivé stavy
+            const vz = on('vztah'), volni = vz && p.jenVolni;
+            const f = volni ? clamp(D.volny[s][b5][eduSurvey(e)] * (u.vztah || 1)) : 1;
             let r = 0;
-            for (let q = 0; q < 3; q++) if (p.stavy[q]) r += ps[q] * f;
-            if (p.stavy[3] && !p.jenVolni) r += ps[3];
+            for (let q = 0; q < 4; q++) {
+              if (vz && !p.stavy[q]) continue;
+              const x = q < 3 ? ps[q] * f : volni ? 0 : ps[3];
+              r += x * (on('deti') ? deti(D, s, age, e, q, p.deti, u) : 1);
+            }
             w *= r;
           }
           if (on('postava')) {
@@ -62,6 +100,7 @@
                 : 1 - clamp(D.obezni[s][b][e] / x);
           }
           if (on('koureni')) w *= 1 - clamp(D.kouri[s][b][e] / (u.koureni || 1));
+          if (on('prijem')) w *= prijem(D, s, k, age, e, p.prijemOd / (u.prijem || 1));
           sum += w;
         }
       }
@@ -74,7 +113,9 @@
     vyska: [[{ vyska: -0.7 }, { vyska: 0.7 }], [{ sd: -0.4 }, { sd: 0.4 }]],
     vztah: [[{ vztah: 0.88 }, { vztah: 1.05 }]],
     postava: [[{ postava: 0.75 }, { postava: 1.25 }]],
-    koureni: [[{ koureni: 0.85 }, { koureni: 1.15 }]]
+    koureni: [[{ koureni: 0.85 }, { koureni: 1.15 }]],
+    prijem: [[{ prijem: 0.93 }, { prijem: 1.07 }]],
+    deti: [[{ deti: 0.93 }, { deti: 1.07 }], [{ plan: 0.85 }, { plan: 1.15 }]]
   };
   function rozmezi(D, p) {
     const akt = aktivni(p), n = pocet(D, p, akt);
@@ -86,6 +127,8 @@
       const d = par.map(u => Math.log(Math.max(pocet(D, p, akt, u), 1e-9) / n));
       lo += Math.min(0, ...d) ** 2; hi += Math.max(0, ...d) ** 2;
     }
+    // podíl „svaly jsou vidět“ je můj odhad (40 %, reálně asi 25–60 %)
+    if (p.postava === 'svaly') { lo += Math.log(25 / 40) ** 2; hi += Math.log(60 / 40) ** 2; }
     return [n * Math.exp(-Math.sqrt(lo)), n * Math.exp(Math.sqrt(hi))];
   }
 
@@ -109,12 +152,13 @@
     if (p.vyskaOd != null) add('vyskaOd', { vyskaOd: p.vyskaOd - 5 });
     if (p.vyskaDo != null) add('vyskaDo', { vyskaDo: p.vyskaDo + 5 });
     add('vek', { vekOd: Math.max(18, p.vekOd - 2), vekDo: Math.min(100, p.vekDo + 2) });
+    if (p.prijemOd > 0) add('prijemOd', { prijemOd: Math.max(0, p.prijemOd - 10000) });
     if (p.vzdelani > 0) add('vzdelani', { vzdelani: p.vzdelani - 1 });
     return out.filter(x => x.pridano >= 0.5).sort((a, b) => b.pridano - a.pridano);
   }
 
   function obyvatel(D, kraj) { return kraj < 0 ? D.celkem.reduce((a, b) => a + b, 0) : D.celkem[kraj]; }
 
-  g.PartneriCalc = { pocet, rozmezi, trychtyr, cena, ustupky, aktivni, obyvatel, cdf, SD };
+  g.PartneriCalc = { pocet, rozmezi, trychtyr, cena, ustupky, aktivni, obyvatel, cdf, prijem, SD };
   if (typeof module !== 'undefined') module.exports = g.PartneriCalc;
 })(globalThis);

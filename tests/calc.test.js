@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const D = require('../src/data.js'), C = require('../src/calc.js');
 const P = o => ({ pohlavi: 'M', vekOd: 31, vekDo: 35, kraj: -1, vyskaOd: null, vyskaDo: null, vzdelani: 0,
-  stavy: [true, true, true, true], jenVolni: false, postava: 'any', svalyPct: 100, nekurak: false, ...o });
+  stavy: [true, true, true, true], jenVolni: false, postava: 'any', svalyPct: 100, nekurak: false, prijemOd: 0, deti: 'any', ...o });
 const CHAT = P({ vyskaOd: 185, vzdelani: 2, postava: 'svaly' });
 const near = (a, b, rel) => assert.ok(Math.abs(a / b - 1) < rel, `${a} vs ${b}`);
 
@@ -48,6 +48,52 @@ test('kouření odpovídá NAUTA 2025 (muži 25,7 %, ženy 18,6 %)', () => {
     const p = P({ pohlavi: s, vekOd: 18, vekDo: 100 });
     near(1 - C.pocet(D, { ...p, nekurak: true }) / C.pocet(D, p), v, 0.03);
   }
+});
+// Model složený ze vzdělání, věku a kraje musí vrátit celkové rozdělení mezd ČSÚ 2025 (tabulka A11)
+test('příjem: podíl zaměstnanců nad 50 000 a 100 000 Kč odpovídá ČSÚ', () => {
+  const vek = { vekOd: 20, vekDo: 74 };
+  for (const [s, x, cil, tol] of [['M', 50000, 0.454, 0.03], ['F', 50000, 0.304, 0.03], ['M', 100000, 0.082, 0.02], ['F', 100000, 0.032, 0.015], ['M', 30000, 0.855, 0.03], ['F', 30000, 0.797, 0.03]]) {
+    const p = P({ pohlavi: s, ...vek }), r = C.pocet(D, { ...p, prijemOd: x }) / C.pocet(D, { ...p, prijemOd: 1 });
+    assert.ok(Math.abs(r - cil) < tol, `${s} ${x}: ${r} vs ${cil}`);
+  }
+});
+// Tabulky A14 a A15 se ke kalibraci nepoužily
+test('příjem nad 60 000 Kč podle věku a vzdělání odpovídá ČSÚ', () => {
+  const nad = o => ['M', 'F'].reduce((a, s) => a + C.pocet(D, P({ ...o, pohlavi: s })), 0);
+  const podil = (od, d) => nad({ vekOd: od, vekDo: d, prijemOd: 60000 }) / nad({ vekOd: od, vekDo: d, prijemOd: 1 });
+  for (const [od, d, cil] of [[25, 29, 1.3 / 7.5], [30, 34, 2.5 / 9.6], [35, 39, 3.2 / 11.2], [45, 49, 4.3 / 16], [55, 59, 2.5 / 11.7]])
+    assert.ok(Math.abs(podil(od, d) - cil) < 0.05, `věk ${od}: ${podil(od, d)} vs ${cil}`);
+  const vek = { vekOd: 20, vekDo: 74 }, vs = nad({ ...vek, vzdelani: 3, prijemOd: 60000 }) / nad({ ...vek, vzdelani: 3, prijemOd: 1 });
+  assert.ok(vs > 0.42 && vs < 0.54, `VŠ ${vs}`); // Mgr. 51,5 %, spolu s Bc. a VOŠ 47 %
+});
+test('příjem: vyšší požadavek nikdy nepřidá lidi, senioři 75+ mají nulu', () => {
+  let last = Infinity;
+  for (let x = 10000; x <= 400000; x += 10000) { const n = C.pocet(D, { ...CHAT, prijemOd: x }); assert.ok(n <= last && n >= 0); last = n; }
+  assert.equal(C.pocet(D, P({ vekOd: 80, vekDo: 90, prijemOd: 20000 })), 0);
+});
+test('děti: bezdětné ženy podle věku odpovídají sčítání 2021', () => {
+  const cil = [[25, 29, 0.622], [30, 34, 0.342], [35, 39, 0.186], [40, 44, 0.121], [45, 49, 0.088]];
+  for (const [od, d, c] of cil) {
+    const p = P({ pohlavi: 'F', vekOd: od, vekDo: d }), r = C.pocet(D, { ...p, deti: 'nema' }) / C.pocet(D, p);
+    assert.ok(Math.abs(r - c) < 0.05, `${od}: ${r} vs ${c}`);
+  }
+});
+test('děti: muži 40–64 bez maturity jsou bezdětní častěji než s maturitou (studie: 19 %)', () => {
+  const p = P({ vekOd: 40, vekDo: 64 }), n = o => C.pocet(D, { ...p, ...o });
+  const nizke = (n({ deti: 'nema' }) - n({ deti: 'nema', vzdelani: 2 })) / (n({}) - n({ vzdelani: 2 }));
+  assert.ok(nizke > 0.14 && nizke < 0.2 && nizke > n({ deti: 'nema', vzdelani: 2 }) / n({ vzdelani: 2 }), String(nizke));
+});
+test('děti: má + nemá = všichni, chce + nechce je méně než nemá', () => {
+  for (const pohlavi of ['M', 'F', 'X']) {
+    const p = { ...CHAT, pohlavi, jenVolni: true }, n = deti => C.pocet(D, { ...p, deti });
+    near(n('ma') + n('nema'), C.pocet(D, p), 1e-9);
+    assert.ok(n('chce') + n('nechce') < n('nema'));
+  }
+});
+test('děti: vztah a děti dají totéž bez ohledu na pořadí v trychtýři', () => {
+  const p = { ...CHAT, jenVolni: true, deti: 'chce', prijemOd: 40000 }, t = C.trychtyr(D, p).map(x => x.n);
+  near(t.at(-1), C.pocet(D, p), 1e-12);
+  t.slice(1).forEach((n, i) => assert.ok(n <= t[i]));
 });
 test('rozmezí obklopuje odhad, prázdný výběr nespadne', () => {
   const [lo, hi] = C.rozmezi(D, CHAT), n = C.pocet(D, CHAT);

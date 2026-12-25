@@ -3,7 +3,7 @@
 Použití: python -X utf8 tools/pripravit_data.py <složka_se_staženými_daty>
 Co a odkud stáhnout, je v README (sekce Data). Surová data (přes 2 GB) do repa nepatří.
 """
-import csv, itertools, json, sys
+import csv, itertools, json, math, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -174,6 +174,142 @@ for s in "MF":
     base = [sm[s, b, "TOTAL"] for b in BANDS]
     avg = sum(a * b for a, b in zip(n, base)) / sum(n)
     D["kouri"][s] = spread([x / avg * NAUTA_SEX[s] for x in base], NAUTA_EDU, s)
+
+# --- děti: podíl bezdětných podle stavu a vzdělání (ženy, sčítání 2021) ---
+EDU_D = {"001": 0, "117": 0, "105": 1, "132": 2, "130": 2, "109": 3}
+det = defaultdict(lambda: [0, 0])
+for r in rows("zeny_deti.csv"):
+    if r["uzemi_cis"] == "97" and r["stav_kod"] in STAV and r["vzdelani_kod"] in EDU_D and r["pocet_deti_kod"] not in ("", "99") and r["pocet_deti_txt"] != "Nezjištěno":
+        lo = int(r["vek_txt"].split()[0])
+        for e in (EDU_D[r["vzdelani_kod"]], "vše"):
+            c = det[lo, STAV[r["stav_kod"]], e]
+            c[1] += int(r["hodnota"])
+            c[0] += int(r["hodnota"]) if r["pocet_deti_txt"].strip() == "0" else 0
+
+
+def bezdetna(a, q, e):
+    """Podíl bezdětných žen ve věku a; mezi středy pětiletých skupin lineárně."""
+    def band(lo):
+        c = det[lo, q, e]
+        c = c if c[1] >= 100 else det[lo, q, "vše"]
+        return c[0] / c[1] if c[1] else 1.0
+    x = min(max(a, 17), 82) - 2
+    lo = min(75, x // 5 * 5)
+    t = min(1, (x - lo) / 5)
+    return band(lo) * (1 - t) + band(lo + 5) * t
+
+
+D["bezdeti"] = {}
+for s in "MF":
+    # muži: stejný podíl jako u žen téhož stavu a vzdělání o 3 roky mladších (průměrný věkový rozdíl rodičů)
+    # muži bez maturity: podle studie Nývlt 2019 je jich ve 40–64 letech bezdětných 19 % (u žen tatáž studie
+    # 11 %, sčítání 8 %), samotný převod ze žen dává jen 9,5 %; podíl otců proto snižuje koeficient 0,92
+    otcu = lambda e: 0.92 if s == "M" and e <= 1 else 1
+    D["bezdeti"][s] = [[[round(1 - otcu(e) * (1 - bezdetna((a if a <= 45 else max(45, a - 5)) - (3 if s == "M" else 0), q, e)), 3)
+                         for q in range(4)] for e in range(4)] for a in AGES]
+
+# --- příjem: mzdy zaměstnanců 2025 (ČSÚ 110026-26) × míra zaměstnanosti 2025 (Eurostat) ---
+def sheet(n):
+    import openpyxl
+    ws = openpyxl.load_workbook(SRC / "mzdy" / f"11002626{n}.xlsx", data_only=True).worksheets[0]
+    return [[x for x in r if x is not None] for r in ws.iter_rows(values_only=True)]
+
+
+def pick(table, start):
+    return next(r for r in table if r and str(r[0]).strip().lower().startswith(start))
+
+
+a03, a04, a18, a23, b01 = (sheet(x) for x in ("a03", "a04", "a18", "a23", "b01"))
+# pět skupin mezd: základní, vyučení, maturita, VOŠ+Bc., Mgr. a výš
+MZ = ["základní", "střední bez", "střední s", "vyšší odb", "vysokoškol"]
+VEKM = ["od 20 do", "od 25 do", "od 30 do", "od 35 do", "od 40 do", "od 45 do", "od 50 do", "od 55 do", "od 60 do", "od 65 a"]
+Z = [-1.644854, -1.281552, -0.674490, 0, 0.674490, 1.281552, 1.644854]
+D["mzdaZ"] = Z
+D["mzdaQ"] = [[round(math.log(x), 4) for x in pick(a18, m)[2:9]] for m in MZ]
+# mediány: sloupce 10-12 = celkem, muži, ženy
+med3 = lambda r: dict(zip("TMF", r[10:13]))
+allm = med3(pick(a03, "c e l k"))
+cnt, avg = {}, {}
+for i, r in enumerate(a23):
+    if r and any(str(r[0]).startswith(v) for v in VEKM):
+        v = next(v for v in VEKM if str(r[0]).startswith(v))
+        cnt[v], avg[v] = r[3:8], [x for x in a23[i + 1] if isinstance(x, (int, float))][1:6]
+tot_avg = [x for x in a23[a23.index(pick(a23, "c e l k")) + 1] if isinstance(x, (int, float))][1:6]
+D["mzdaVek"], D["mzdaBc"], D["mzdaKraj"], D["prace"] = {}, [], {}, {}
+for v in VEKM:
+    D["mzdaBc"].append(round(cnt[v][3] / (cnt[v][3] + cnt[v][4]), 4))
+for s in "MF":
+    D["mzdaVek"][s] = []
+    for v in VEKM:
+        m = med3(pick(a03, v))
+        sex = (m[s] / m["T"]) / (allm[s] / allm["T"])
+        row = []
+        for j, name in enumerate(MZ):
+            e = med3(pick(a04, name))
+            row.append(round(e[s] / e["T"] * avg[v][j] / tot_avg[j] * sex, 4))
+        D["mzdaVek"][s].append(row)
+    # krajský rozdíl očištěný o to, že třeba v Praze je víc vysokoškoláků
+    med_e = [med3(pick(a04, MZ[j]))[s] for j in (0, 1, 2, 4)]
+
+    def skladba(ks):
+        w = [sum(D["pop"][s][k][i] * D["edu"][s][k][i][e] for k in ks for i in range(7, 47)) for e in range(4)]
+        return sum(a * b for a, b in zip(w, med_e)) / sum(w)
+    cr_s, out = skladba(range(len(kraje))), []
+    for ki, k in enumerate(kraje):
+        r = pick(b01, "hl. m. praha" if k == "Hlavní město Praha" else k.lower())
+        out.append(round(r[11 + "MF".index(s) + 1] / allm[s] / (skladba([ki]) / cr_s), 4))
+    D["mzdaKraj"][s] = out
+er = {(r["sex"], r["age"], r["isced11"]): v / 100 for r, v in eurostat("er.json")}
+for s in "MF":
+    D["prace"][s] = []
+    for lo in range(15, 75, 5):
+        b = f"Y{lo}-{lo + 4}"
+        D["prace"][s].append([round(er.get((s, b, e), er.get((s, b, "TOTAL"), 0)), 3) for e in ("ED0-2", "ED3_4", "ED5-8")])
+    print("zaměstnanost", s, D["prace"][s], "\nkraj", D["mzdaKraj"][s])
+
+# Kalibrace: rozdíly podle věku, vzdělání a kraje se v percentilech částečně počítají dvakrát.
+# Posun a zúžení rozdělení se proto nastaví tak, aby celek seděl na tabulku A11 (pásma mezd podle pohlaví).
+def band_shares(col):
+    out, cum = [], 0.0
+    for r in sheet("a11"):
+        lab = str(r[0]).replace(" ", "") if r else ""
+        if lab.startswith("do16000"):
+            cum += r[col]
+            out.append((16000, 1 - cum / 100))
+        elif "-" in lab and lab.split("-")[0].isdigit():
+            cum += r[col]
+            out.append((int(lab.split("-")[1]), 1 - cum / 100))
+    return [x for x in out if x[0] in (24000, 30000, 36000, 42000, 50000, 60000, 70000, 80000, 90000, 100000)]
+
+
+def tail(q, l, c):
+    l = q[3] + (l - q[3]) / c
+    i = 0
+    while i < 5 and l > q[i + 1]:
+        i += 1
+    z = Z[i] + (l - q[i]) / (q[i + 1] - q[i]) * (Z[i + 1] - Z[i])
+    return 0.5 * math.erfc(z / math.sqrt(2))
+
+
+D["mzdaKal"] = {}
+for s in "MF":
+    groups = defaultdict(float)
+    for ki in range(len(kraje)):
+        for i, a in enumerate(AGES):
+            if not 20 <= a <= 74:
+                continue
+            v = min(9, a // 5 - 4)
+            for e in range(4):
+                w = D["pop"][s][ki][i] * D["edu"][s][ki][i][e] * D["prace"][s][a // 5 - 3][[0, 1, 1, 2][e]]
+                for j, part in ([(e, 1)] if e < 3 else [(3, D["mzdaBc"][v]), (4, 1 - D["mzdaBc"][v])]):
+                    groups[j, round(math.log(D["mzdaVek"][s][v][j] * D["mzdaKraj"][s][ki]), 2)] += w * part
+    tot, target = sum(groups.values()), band_shares("MF".index(s) + 2)
+
+    def err(sc, c):
+        return sum((sum(w * tail(D["mzdaQ"][j], math.log(x) - f - math.log(sc), c) for (j, f), w in groups.items()) / tot - y) ** 2 for x, y in target)
+    best = min((err(sc / 100, c / 100), sc / 100, c / 100) for sc in range(88, 106) for c in range(80, 106, 2))
+    D["mzdaKal"][s] = best[1:]
+    print("kalibrace mezd", s, best[1:], "střední odchylka", round(math.sqrt(best[0] / len(target)), 4))
 
 OUT.write_text("// Vygenerováno: tools/pripravit_data.py – neupravovat ručně\n(function (g) {\n  g.PARTNERI_DATA = "
                + json.dumps(D, ensure_ascii=False, separators=(",", ":"))
