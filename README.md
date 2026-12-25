@@ -2,7 +2,7 @@
 
 Zadáš, jakého partnera nebo partnerku hledáš, a appka odhadne, kolik takových lidí v ČR žije.
 
-**Spuštění:** otevři `partneri.html` v prohlížeči. Nic se neinstaluje a zadané údaje nikam neodcházejí.
+**Spuštění:** otevři `partneri.html` v prohlížeči. Nic se neinstaluje a zadané údaje nikam neodcházejí. Zadání se ukládá do adresy stránky, takže ho vrátí záložka nebo zkopírovaný odkaz.
 
 ## Vývoj
 - `src/` – stránka, výpočet (`calc.js`) a data (`data.js`, generovaná)
