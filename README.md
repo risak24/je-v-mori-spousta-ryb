@@ -24,6 +24,7 @@ Všechny zdroje jsou veřejné. Obnova: stáhni soubory do jedné složky pod uv
 | `h1.csv` | [Výška podle ročníku, NCD-RisC](https://ourworldindata.org/grapher/average-height-by-year-of-birth) (OWID, `.csv?csvType=filtered&country=~CZE`) |
 | `zeny_deti.csv` | Sčítání 2021, `sldb2021_zeny_stav_vzdelani_vek_deti.csv` (stačí řádky za celou ČR) |
 | `mzdy/11002626*.xlsx` | [Struktura mezd zaměstnanců 2025](https://csu.gov.cz/produkty/struktura-mezd-zamestnancu-2025), rozbalený ZIP (skript potřebuje `openpyxl`) |
+| `kraje_ne.json` | [Natural Earth](https://www.naturalearthdata.com/) 1 : 10 mil., `admin_1_states_provinces` (volné dílo), jen české kraje jako seznam `{name, iso, geometry}` |
 | `er.json` | Eurostat API `lfsa_ergaed`, `geo=CZ&time=2025`: zaměstnanost podle vzdělání |
 | v kódu | [Zpráva o rodině 2026](https://mpsv.gov.cz/cms/documents/6cfcfeb9-c2bf-cf3b-74d4-8e1ef5afb8d7/Zpr%C3%A1va%20o%20rodin%C4%9B%202026.pdf), graf 7.2: plány bezdětných 25–44 let |
 | v kódu | [NAUTA 2025, SZÚ](https://szu.gov.cz/wp-content/uploads/2026/05/Nauta-2025.pdf): kouření podle pohlaví a vzdělání |

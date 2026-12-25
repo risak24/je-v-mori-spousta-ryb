@@ -116,6 +116,17 @@ test('rodinný stav odpovídá evidenci k 1. 1. 2025', () => {
     assert.ok(Math.abs(r - c) < 0.012, `${pohlavi} ${vekOd}: ${r} vs ${c}`);
   }
 });
+test('součet po letech i po krajích dá celek', () => {
+  const p = { ...CHAT, jenVolni: true, prijemOd: 40000 }, n = C.pocet(D, p), soucet = r => r.reduce((a, x) => a + x.n, 0);
+  near(soucet(C.podleVeku(D, p, p.vekOd, p.vekDo)), n, 1e-12); near(soucet(C.podleKraju(D, p)), n, 1e-12);
+});
+test('mapa má obrys pro každý kraj a drží v rámu', () => {
+  assert.equal(D.mapa.d.length, D.kraje.length);
+  D.mapa.d.forEach((d, k) => {
+    const b = [...d.matchAll(/([\d.]+) ([\d.]+)/g)].map(m => [+m[1], +m[2]]);
+    assert.ok(b.length > 10 && b.every(([x, y]) => x >= 0 && x <= D.mapa.box[0] && y >= 0 && y <= D.mapa.box[1] + 1), D.kraje[k]);
+  });
+});
 test('rozmezí nikdy nepřesáhne počet lidí daného věku a místa', () => {
   const p = P({ pohlavi: 'F', vyskaOd: 150, vyskaDo: 200, vzdelani: 1 });
   assert.ok(C.rozmezi(D, p)[1] <= C.pocet(D, p, []));

@@ -51,6 +51,16 @@ a{color:light-dark(#1c5cab,#86b6ef)}
 #porTab .cislo td{font-size:20px;font-weight:700}#porTab .cislo td:first-child{font-size:14px}
 .hlava{display:flex;justify-content:space-between;align-items:start;gap:12px 24px;flex-wrap:wrap}
 .vzhled{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}.vzhled select{width:auto;color:var(--ink);background:var(--card)}
+:root{--ryba:light-dark(#a9c1de,#3d5877);--trefa:light-dark(#d2500a,#ff9d52);--mimo:light-dark(#c3d2e5,#3a4a5e);
+--m0:light-dark(#d3e3f6,#22364f);--m1:light-dark(#a3c5ed,#2c5080);--m2:light-dark(#6ea2de,#3a6cad);--m3:light-dark(#3c7cc9,#5792da);--m4:light-dark(#1d5294,#93bff2)}
+.more{display:block;width:100%;height:auto;background:var(--soft);border-radius:8px;margin:12px 0 0}.more path{fill:var(--ryba)}.more .t{fill:var(--trefa)}
+@media(prefers-reduced-motion:no-preference){.more path{transition:fill .4s}}
+.cteni{min-height:48px}.graf{display:block;width:100%;margin-top:8px;touch-action:pan-y}.graf text{fill:var(--muted);font-size:13px}.graf line{stroke:var(--line)}
+.graf .in{fill:var(--bar)}.graf .out{fill:var(--mimo)}.graf .na{fill:var(--ink)}
+.klic{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:8px}.klic i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mapa{display:block;width:100%;height:auto;margin-top:8px}.mapa path{stroke:var(--card);stroke-width:1.5;stroke-linejoin:round;cursor:pointer}.mapa path:hover,.mapa .vyb{stroke:var(--ink);stroke-width:3}
+.stupnice{display:flex;align-items:center;gap:2px;margin:8px 0}.stupnice i{width:28px;height:12px}.stupnice span{margin:0 8px 0 0}.stupnice i+span{margin:0 0 0 8px}
+.cisla{margin-top:12px;font-size:14px}.cisla summary{font-weight:400;color:var(--muted)}.cisla .scroll{max-height:300px;overflow:auto}
 </style>
 </head>
 <body>
@@ -111,8 +121,17 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     <p class="small muted" id="zprava" role="status" style="margin-top:8px"></p></section>
   <section class="card" id="porovnani" hidden><h2>Porovnání</h2><p id="porText"></p><div class="scroll"><table id="porTab"></table></div>
     <div class="row"><button type="button" class="btn" id="bProhod">Prohodit</button><button type="button" class="btn" id="bZrus">Zrušit porovnání</button></div></section>
+  <section class="card" id="sMore"><h2>Tvoje moře</h2><p id="moreText"></p><svg class="more" id="more" viewBox="0 0 640 400" role="img" aria-labelledby="moreText"></svg></section>
   <section class="card"><h2>Kde lidé ubývají</h2><div id="funnel"></div></section>
   <section class="card"><h2>Co tě stojí nejvíc</h2><div id="cena"></div></section>
+  <section class="card" id="sVek"><h2>Podle věku</h2><p class="cteni" id="vekText"></p><svg class="graf" id="vekGraf" height="200" role="img" aria-labelledby="vekText"></svg>
+    <div class="klic small muted"><span><i style="background:var(--bar)"></i>tvůj věk</span><span id="klicMimo"><i style="background:var(--mimo)"></i>o něco mladší a starší</span></div>
+    <p class="small muted" id="vekSkoky" style="margin-top:8px">Náhlé skoky, třeba mezi 24 a 25 lety, nejsou skutečné. Některá data znají jen celé věkové skupiny, ne jednotlivé roky.</p>
+    <details class="cisla"><summary>Zobrazit jako tabulku</summary><div class="scroll"><table id="vekTab"></table></div></details></section>
+  <section class="card" id="sMapa"><h2>Podle krajů</h2><p class="cteni" id="mapaText"></p><svg class="mapa" id="mapa" role="img" aria-labelledby="mapaText"></svg>
+    <div class="stupnice small muted" id="stupnice"></div>
+    <p class="small muted">Klepnutím kraj vybereš, dalším klepnutím se vrátíš na celou ČR. Výšku, postavu, kouření a plány na děti podle krajů neznám, rozdíly jsou z věku, vzdělání, rodinného stavu a mezd.</p>
+    <details class="cisla"><summary>Zobrazit jako tabulku</summary><div class="scroll"><table id="mapaTab"></table></div></details></section>
   <section class="card"><details><summary>Odkud čísla jsou a čemu nevěřit</summary><div class="scroll"><table id="zdroje"></table></div>
     <ul class="small">
       <li>Vzdělání, život s partnerem a děti jsou ze sčítání 2021 a používám je na populaci ke konci roku 2025, včetně cizinců s pobytem.</li>
@@ -151,12 +170,14 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     ['Příjem', 'dopočet z tvrdých dat', 'ČSÚ, Struktura mezd zaměstnanců 2025, zaměstnanost 2025 z Eurostatu', 'https://csu.gov.cz/produkty/struktura-mezd-zamestnancu-2025'],
     ['Má / nemá děti', 'ženy sčítání 2021, muži odhad', 'ČSÚ, sčítání 2021', 'https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data'],
     ['Chce / nechce děti', 'průzkum', 'Bezdětní 2025, Zpráva o rodině 2026 (VÚPSV), graf 7.2', 'https://mpsv.gov.cz/cms/documents/6cfcfeb9-c2bf-cf3b-74d4-8e1ef5afb8d7/Zpr%C3%A1va%20o%20rodin%C4%9B%202026.pdf'],
+    ['Obrysy krajů', 'zjednodušené', 'Natural Earth, volné dílo', 'https://www.naturalearthdata.com/'],
     ['Kouření', 'průzkum', 'SZÚ, NAUTA 2025, věkový profil z EHIS 2019', 'https://szu.gov.cz/wp-content/uploads/2026/05/Nauta-2025.pdf']
   ];
   const nf = new Intl.NumberFormat('cs-CZ'), nf1 = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
   // Zaokrouhlení na dvě platné číslice, přesnější číslo by lhalo
   const rnd = x => { if (x < 10) return Math.round(x); const m = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / m) * m; };
   const fmt = x => x > 0 && x < 1 ? 'méně než 1' : nf.format(rnd(x));
+  const krat = x => x < 10 ? nf1.format(x) : nf.format(rnd(x));
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 
   D.kraje.map((k, i) => [k, i]).sort((a, b) => a[0].localeCompare(b[0], 'cs')).forEach(([k, i]) => $('kraj').add(new Option(k, i)));
@@ -241,11 +262,103 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     const rozdily = pa.map(([n, x], i) => [n, x, pb[i][1]]).filter(([, x, y]) => x !== y);
     $('porText').textContent = !rozdily.length ? 'Zadání jsou zatím stejná. Změň něco ve formuláři a uvidíš rozdíl.'
       : u.bezDat || p.bezDat ? 'Pro věk v jednom ze zadání nemám data, porovnat je nejde.'
-      : !a && !b ? 'Ani jednomu zadání neodpovídá nikdo.' : !k ? 'Jednomu ze zadání neodpovídá nikdo.' : k < 1.05 ? 'Obě zadání vycházejí skoro stejně.' : `${b > a ? 'Současné' : 'Uložené'} zadání má ${nf1.format(k)}× víc lidí.`;
+      : !a && !b ? 'Ani jednomu zadání neodpovídá nikdo.' : !k ? 'Jednomu ze zadání neodpovídá nikdo.' : k < 1.05 ? 'Obě zadání vycházejí skoro stejně.' : `${b > a ? 'Současné' : 'Uložené'} zadání má ${krat(k)}× víc lidí.`;
     const roz = q => { if (q.bezDat) return '–'; const [lo, hi] = C.rozmezi(D, q); return `${fmt(lo)} až ${fmt(hi)}`; };
     const radek = (typ, bunky, trida) => { const tr = el('tr', trida); bunky.forEach(x => tr.append(el(typ, '', x))); return tr; };
     $('porTab').replaceChildren(radek('th', ['', 'Uložené', 'Současné']), radek('td', ['Výsledek', vysledek(a, u), vysledek(b, p)], 'cislo'),
       radek('td', ['Rozmezí', roz(u), roz(p)]), ...rozdily.map(r => radek('td', r)));
+  }
+
+  // --- obrázky ---
+  const svg = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const tabulka = (id, hlava, radky) => $(id).replaceChildren(...[hlava, ...radky].map((r, i) => { const tr = el('tr'); r.forEach(x => tr.append(el(i ? 'td' : 'th', '', x))); return tr; }));
+
+  // Moře: 1 000 ryb na pevných místech. Pořadí vybarvování je náhodné, ale stálé, takže přísnější podmínka ryby jen zhasíná.
+  const RYBA = r => `M${5 * r} 0C${3 * r} ${-3 * r} ${-1.5 * r} ${-3 * r} ${-3.5 * r} ${-.6 * r}L${-6 * r} ${-2.8 * r}V${2.8 * r}L${-3.5 * r} ${.6 * r}C${-1.5 * r} ${3 * r} ${3 * r} ${3 * r} ${5 * r} 0Z`;
+  const MALA = RYBA(1), VELKA = RYBA(1.5), ryby = [];
+  let nahoda = 11; const nah = () => (nahoda = nahoda * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 1000; i++) {
+    const x = (i % 40) * 15.6 + 16 + nah() * 5 - 2.5, y = Math.floor(i / 40) * 15.6 + 13 + nah() * 5 - 2.5;
+    ryby.push(svg('path', { d: MALA, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})${nah() < .3 ? ' scale(-1 1)' : ''}` }));
+  }
+  $('more').append(...ryby);
+  for (let i = 999; i > 0; i--) { const j = Math.floor(nah() * (i + 1)); [ryby[i], ryby[j]] = [ryby[j], ryby[i]]; }
+  let sviti = 0;
+  function kresliMore(p, n, zaklad, kde) {
+    const podil = zaklad ? n / zaklad : 0, k = Math.round(podil * 1000), mori = 1 / podil / 1000;
+    for (let i = Math.min(k, sviti); i < Math.max(k, sviti); i++) { ryby[i].setAttribute('class', i < k ? 't' : ''); ryby[i].setAttribute('d', i < k ? VELKA : MALA); }
+    sviti = k;
+    const uvod = `Tady plave 1 000 ryb za všechny ${p.pohlavi === 'X' ? 'lidi' : p.pohlavi === 'F' ? 'ženy' : 'muže'} ve věku ${roky(p.vekOd, p.vekDo)} ${kde}. `;
+    $('moreText').textContent = uvod + (k === 1000 ? 'Odpovídají ti všechny.' : k ? `Tvým představám ${k === 1 ? 'odpovídá 1 oranžová' : k < 5 ? `odpovídají ${k} oranžové` : `odpovídá ${k} oranžových`}.`
+      : n > 0 && mori < 1e5 ? `Ta tvoje v něm nejspíš není: jedna připadá zhruba na ${fmt(mori)} ${rnd(mori) < 5 ? 'taková moře' : 'takových moří'}.` : 'Ta tvoje v něm nejspíš není.');
+  }
+
+  // Graf podle věku: tvůj rozsah a až 10 let na obě strany
+  let vekData = null;
+  function kresliVek(p) {
+    const max = C.vekMax(p);
+    vekData = { p, r: C.podleVeku(D, p, Math.max(18, p.vekOd - 10), Math.min(max, p.vekDo + 10)) };
+    tabulka('vekTab', ['Věk', 'Počet'], vekData.r.map(x => [roky(x.vek, x.vek), sJednotkou(x.n, p)]));
+    $('vekSkoky').hidden = !(p.postava !== 'any' || p.nekurak || p.prijemOd || p.jenVolni || ['chce', 'nechce'].includes(p.deti));
+    $('klicMimo').hidden = vekData.r.every(x => x.vek >= p.vekOd && x.vek <= p.vekDo);
+    malujVek();
+  }
+  function malujVek(na) {
+    if (!vekData) return;
+    const { p, r } = vekData, g = $('vekGraf'), W = Math.max(240, g.clientWidth || 600), H = 200, L = 52, dole = H - 24, top = Math.max(...r.map(x => x.n));
+    const rad = 10 ** Math.floor(Math.log10(top / 3)), krok = [1, 2, 5, 10].map(x => x * rad).find(x => top / x <= 4), konec = Math.ceil(top / krok) * krok;
+    const y = v => dole - v / konec * (dole - 10), sir = (W - L) / r.length, mez = sir > 7 ? 2 : sir > 3 ? 1 : .4, prvky = [];
+    for (let v = 0; v <= konec * 1.001; v += krok) {
+      prvky.push(svg('line', { x1: L, x2: W, y1: y(v), y2: y(v) }));
+      const t = svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }); t.textContent = nf.format(+v.toPrecision(3)); prvky.push(t);
+    }
+    const po = [1, 2, 5, 10, 20].find(x => x * sir >= 30) || 20;
+    r.forEach((x, i) => {
+      const a = L + i * sir + mez / 2, w = sir - mez, h = dole - y(x.n), z = Math.min(4, w / 2, h);
+      prvky.push(svg('path', { class: i === na ? 'na' : x.vek >= p.vekOd && x.vek <= p.vekDo ? 'in' : 'out', d: `M${a} ${dole}v${-(h - z)}q0 ${-z} ${z} ${-z}h${w - 2 * z}q${z} 0 ${z} ${z}v${h - z}Z` }));
+      if (x.vek % po === 0) { const t = svg('text', { x: Math.min(a + w / 2, W - 9), y: H - 6, 'text-anchor': 'middle' }); t.textContent = x.vek; prvky.push(t); }
+    });
+    g.setAttribute('viewBox', `0 0 ${W} ${H}`); g.replaceChildren(...prvky);
+    const muj = r.filter(x => x.vek >= p.vekOd && x.vek <= p.vekDo), prumer = muj.reduce((a, x) => a + x.n, 0) / muj.length, x = r[na];
+    $('vekText').textContent = x ? `${roky(x.vek, x.vek)}: ${sJednotkou(x.n, p)}${x.vek < p.vekOd || x.vek > p.vekDo ? ', mimo tvůj věk' : ''}.`
+      : `V tvém věku připadá na každý rok průměrně ${sJednotkou(prumer, p)}. Ostatní podmínky platí i pro mladší a starší.`;
+  }
+  const vekNa = e => { const b = $('vekGraf').getBoundingClientRect(), i = Math.floor((e.clientX - b.left - 52) / (b.width - 52) * vekData.r.length); malujVek(i >= 0 && i < vekData.r.length ? i : undefined); };
+  $('vekGraf').addEventListener('pointermove', vekNa); $('vekGraf').addEventListener('pointerdown', vekNa);
+  $('vekGraf').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') malujVek(); });
+  new ResizeObserver(() => { if (!$('sVek').hidden && $('vekGraf').clientWidth !== $('vekGraf').viewBox.baseVal?.width) malujVek(); }).observe($('sVek'));
+
+  // Mapa: barva = počet na obyvatele, aby velké kraje nevyhrály jen velikostí
+  $('mapa').setAttribute('viewBox', `-3 -3 ${D.mapa.box[0] + 6} ${D.mapa.box[1] + 6}`);
+  const plochy = D.mapa.d.map((d, k) => {
+    const e = svg('path', { d, 'fill-rule': 'evenodd' });
+    e.addEventListener('click', () => { form.elements.kraj.value = Number(form.elements.kraj.value) === k ? -1 : k; kresli(); });
+    e.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') ctiMapu(k); });
+    e.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') ctiMapu(); });
+    return e;
+  });
+  let mapaData = null;
+  function ctiMapu(k) {
+    const { p, r, na, jed } = mapaData, z = x => `${nf1.format(x.podil * na)} z ${jed} obyvatel`;
+    if (k == null && p.kraj >= 0) k = p.kraj;
+    const nej = r.reduce((a, b) => b.podil > a.podil ? b : a), min = r.reduce((a, b) => b.podil < a.podil ? b : a);
+    $('mapaText').textContent = k != null ? `${D.kraje[k]}: ${sJednotkou(r[k].n, p)}, ${z(r[k])}.`
+      : `Na počet obyvatel jich je nejvíc tady: ${D.kraje[nej.kraj]} (${z(nej)}). Nejméně: ${D.kraje[min.kraj]} (${nf1.format(min.podil * na)}).`;
+  }
+  function kresliMapu(p) {
+    const r = C.podleKraju(D, p), pod = r.map(x => x.podil), a = Math.min(...pod), b = Math.max(...pod);
+    const na = [1e3, 1e4, 1e5, 1e6].find(x => b * x >= 5) || 1e6;
+    mapaData = { p, r, na, jed: na === 1e6 ? 'milionu' : nf.format(na) };
+    // skoro stejné kraje nemají dostat opačné konce stupnice
+    const rovne = b / a < 1.1;
+    r.forEach((x, k) => { plochy[k].style.fill = `var(--m${rovne ? 2 : Math.min(4, Math.floor((x.podil - a) / (b - a) * 5))})`; plochy[k].setAttribute('class', p.kraj === k ? 'vyb' : ''); });
+    // malá Praha a vybraný kraj musí ležet nahoře
+    const poradi = plochy.map((_, k) => k).filter(k => k !== 0 && k !== p.kraj);
+    $('mapa').replaceChildren(...(p.kraj > 0 ? [...poradi, p.kraj, 0] : [...poradi, 0]).map(k => plochy[k]));
+    $('stupnice').replaceChildren(...(rovne ? [el('span', '', 'Kraje jsou na tom skoro stejně.')]
+      : [el('span', '', nf1.format(a * na)), ...[0, 1, 2, 3, 4].map(i => { const e = el('i'); e.style.background = `var(--m${i})`; return e; }), el('span', '', `${nf1.format(b * na)} z ${mapaData.jed} obyvatel`)]));
+    tabulka('mapaTab', ['Kraj', 'Počet', `Z ${mapaData.jed} obyvatel`], [...r].sort((x, y) => y.podil - x.podil).map(x => [D.kraje[x.kraj], sJednotkou(x.n, p), nf1.format(x.podil * na)]));
+    ctiMapu();
   }
 
   function kresli() {
@@ -276,6 +389,9 @@ a{color:light-dark(#1c5cab,#86b6ef)}
       : p.stavy.every(x => !x) ? 'Vyber aspoň jeden rodinný stav.'
         : vyskaObracena ? 'Výška „od“ je větší než „do“.' : 'Vychází méně než jeden člověk. Neznamená to, že nikdo takový není.';
 
+    $('sMore').hidden = !t[0].n; $('sVek').hidden = $('sMapa').hidden = !n;
+    kresliMore(p, n, t[0].n, kde);
+    if (n) { kresliVek(p); kresliMapu(p); }
     if (p.bezDat) {
       $('facts').replaceChildren(); $('funnel').replaceChildren(el('p', 'muted', 'Pro zadaný věk chybí data.'));
       return $('cena').replaceChildren(el('p', 'muted', 'Pro zadaný věk chybí data.'));
@@ -296,7 +412,7 @@ a{color:light-dark(#1c5cab,#86b6ef)}
 
     const box = $('cena'), c = C.cena(D, p), ul = el('ul');
     if (!c.length) return box.replaceChildren(el('p', 'muted', 'Zatím nemáš žádnou podmínku kromě věku a místa.'));
-    const uvod = el('p', '', n >= 1 ? `Nejdražší podmínka je ${NAZEV[c[0].krok].toLowerCase()}. Bez ní by jich bylo ${fmt(c[0].n)}, tedy ${nf1.format(c[0].krat)}× víc.`
+    const uvod = el('p', '', n >= 1 ? `Nejdražší podmínka je ${NAZEV[c[0].krok].toLowerCase()}. Bez ní by jich bylo ${fmt(c[0].n)}, tedy ${krat(c[0].krat)}× víc.`
       : 'Uber některou z podmínek, ať je co porovnávat.');
     const VZD = ['bez omezení vzdělání', 'stačilo vyučení', 'stačila maturita'];
     if (n >= 1) for (const u of C.ustupky(D, p)) {

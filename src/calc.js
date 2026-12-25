@@ -161,8 +161,16 @@
     return out.filter(x => x.pridano >= 0.5).sort((a, b) => b.pridano - a.pridano);
   }
 
+  // Počty po jednotlivých letech a po krajích, ostatní podmínky zůstávají
+  function podleVeku(D, p, od, po) {
+    const out = [];
+    for (let a = od; a <= po; a++) out.push({ vek: a, n: pocet(D, { ...p, vekOd: a, vekDo: a }) });
+    return out;
+  }
+  function podleKraju(D, p) { return D.kraje.map((_, k) => { const n = pocet(D, { ...p, kraj: k }); return { kraj: k, n, podil: n / D.celkem[k] }; }); }
+
   function obyvatel(D, kraj) { return kraj < 0 ? D.celkem.reduce((a, b) => a + b, 0) : D.celkem[kraj]; }
 
-  g.PartneriCalc = { pocet, rozmezi, trychtyr, cena, ustupky, aktivni, vekMax, obyvatel, cdf, prijem, SD };
+  g.PartneriCalc = { pocet, rozmezi, trychtyr, cena, ustupky, aktivni, vekMax, podleVeku, podleKraju, obyvatel, cdf, prijem, SD };
   if (typeof module !== 'undefined') module.exports = g.PartneriCalc;
 })(globalThis);

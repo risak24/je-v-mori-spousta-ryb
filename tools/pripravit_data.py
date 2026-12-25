@@ -334,6 +334,46 @@ for s in "MF":
     D["mzdaKal"][s] = best[1:]
     print("kalibrace mezd", s, best[1:], "střední odchylka", round(math.sqrt(best[0] / len(target)), 4))
 
+# --- obrysy krajů (Natural Earth, volné dílo), zjednodušené po společných hranicích, aby mezi kraji nevznikly mezery ---
+def zjednodus(b, tol):
+    (x0, y0), (x1, y1) = b[0], b[-1]
+    dl = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+    d = [abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / dl if dl else ((x - x0) ** 2 + (y - y0) ** 2) ** 0.5 for x, y in b[1:-1]]
+    if not d or max(d) <= tol:
+        return [b[0], b[-1]]
+    i = d.index(max(d)) + 1
+    return zjednodus(b[:i + 1], tol)[:-1] + zjednodus(b[i:], tol)
+
+ISO = {"PR": "Praha", "JM": "Jihomoravský kraj", "JC": "Jihočeský kraj", "KA": "Karlovarský kraj", "VY": "Kraj Vysočina", "KR": "Královéhradecký kraj", "LI": "Liberecký kraj",
+       "MO": "Moravskoslezský kraj", "OL": "Olomoucký kraj", "PA": "Pardubický kraj", "PL": "Plzeňský kraj", "ST": "Středočeský kraj", "ZL": "Zlínský kraj", "US": "Ústecký kraj"}
+geo = {ISO[f["iso"][-2:]]: [[tuple(b) for b in r[:-1]] for r in f["geometry"]["coordinates"]] for f in json.loads((SRC / "kraje_ne.json").read_text(encoding="utf-8"))}
+SIR = 0.6448  # cos 49,85°, aby kilometr na šířku i na výšku byl stejně dlouhý
+xs, ys = zip(*(b for rs in geo.values() for r in rs for b in r))
+mer = 600 / ((max(xs) - min(xs)) * SIR)
+kde = defaultdict(set)
+for k, rs in geo.items():
+    for r in rs:
+        for b in r:
+            kde[b].add(k)
+D["mapa"] = {"box": [600, round((max(ys) - min(ys)) * mer)], "d": []}
+for k in D["kraje"]:
+    cesta = ""
+    for r in geo[k]:
+        n = len(r)
+        # uzel = bod, kde se mění dvojice sousedů; tam se hranice dělí stejně z obou stran
+        uzly = [i for i in range(n) if kde[r[i]] != kde[r[i - 1]] and len(kde[r[i]]) > len(kde[r[i - 1]]) or kde[r[i]] != kde[r[(i + 1) % n]] and len(kde[r[i]]) > len(kde[r[(i + 1) % n]])]
+        if len(uzly) < 2:
+            uzly = sorted([r.index(min(r)), r.index(max(r))])
+        body = []
+        for a, b in zip(uzly, uzly[1:] + [uzly[0] + n]):
+            usek = [r[i % n] for i in range(a, b + 1)]
+            obr = usek[0] > usek[-1]
+            usek = [((x - min(xs)) * SIR * mer, (max(ys) - y) * mer) for x, y in (usek[::-1] if obr else usek)]
+            usek = zjednodus(usek, 0.7)
+            body += (usek[::-1] if obr else usek)[:-1]
+        cesta += "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in body) + "Z"
+    D["mapa"]["d"].append(cesta)
+
 # zaokrouhlené podíly musí dát přesně 1, jinak by podmínka mohla lidi „přidat“
 for tab in ("edu", "stav"):
     for s in "MF":
