@@ -122,6 +122,7 @@ for s in "MF":
             line.append(round(min(1, max(0, (1 - cpl / n - m * delta[s]) / (1 - m))), 4))
         out.append(line)
     D["volny"][s] = out
+D["oddel"] = {s: round(delta[s], 4) for s in "MF"}  # manželé, kteří nežijí v rodině; podle věku se to neví
 
 # --- rodinný stav k 1. 1. 2025: krajský profil ze sčítání posunutý na celostátní podíly z evidence ---
 # („volny“ výše je podíl uvnitř nesezdaných v roce 2021, proto se počítá ještě z původních dat)

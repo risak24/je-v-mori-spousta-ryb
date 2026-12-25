@@ -37,8 +37,22 @@ test('přísnější podmínka nikdy nepřidá lidi', () => {
   const t = C.trychtyr(D, { ...CHAT, jenVolni: true, nekurak: true }).map(x => x.n);
   t.slice(1).forEach((n, i) => assert.ok(n <= t[i]));
 });
-test('ženatý a zároveň nežijící v páru se vylučuje', () =>
-  assert.equal(C.pocet(D, P({ stavy: [false, false, false, true], jenVolni: true })), 0));
+// cens_21mh: mimo rodinu žije 4,9 % ženatých a 2,9 % vdaných
+test('manželé žijící odděleně se počítají jako bez partnera', () => {
+  for (const [pohlavi, c] of [['M', 0.049], ['F', 0.029]]) {
+    const p = P({ pohlavi, stavy: [false, false, false, true] });
+    near(C.pocet(D, { ...p, jenVolni: true }) / C.pocet(D, p), c, 0.02);
+  }
+});
+test('posiluje = viditelné svaly na 100 %', () =>
+  near(C.pocet(D, P({ postava: 'posiluje' })), C.pocet(D, P({ postava: 'svaly', svalyPct: 100 })), 1e-12));
+test('plány na děti se nepočítají za hranicí průzkumu (44 let)', () => {
+  for (const pohlavi of ['M', 'F']) for (const deti of ['chce', 'nechce']) {
+    assert.equal(C.pocet(D, P({ pohlavi, deti, vekOd: 45, vekDo: 100 })), 0);
+    assert.ok(C.pocet(D, P({ pohlavi, deti, vekOd: 44, vekDo: 44 })) > 0);
+  }
+  assert.equal(C.vekMax(P({ deti: 'chce', prijemOd: 1 })), 44); assert.equal(C.vekMax(P({ prijemOd: 1 })), 74);
+});
 test('nežije v páru: muži 30–34 odpovídají sčítání (cca 48–52 %)', () => {
   const p = P({ vekOd: 30, vekDo: 34 }), r = C.pocet(D, { ...p, jenVolni: true }) / C.pocet(D, p);
   assert.ok(r > 0.42 && r < 0.54, String(r));

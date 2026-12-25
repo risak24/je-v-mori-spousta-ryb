@@ -40,10 +40,12 @@
     const bez = clamp(D.bezdeti[s][age - D.vekOd][e][q] * (u.deti || 1));
     if (volba === 'ma') return 1 - bez;
     if (volba === 'nema') return bez;
-    // ženy od 50 let bereme tak, že děti mít už nemohou
-    if (s === 'F' && age >= 50) return volba === 'chce' ? 0 : bez;
+    if (age > 44) return 0;             // průzkum plánů dál nesahá
     return bez * clamp(PLANY[volba][s][Math.min(3, Math.max(0, Math.floor(age / 5) - 5))] * (u.plan || 1));
   }
+
+  // Nejvyšší věk, pro který jsou k zadaným podmínkám data: plány na děti do 44 let, mzdy do 74
+  function vekMax(p) { return ['chce', 'nechce'].includes(p.deti) ? 44 : p.prijemOd > 0 ? 74 : 100; }
 
   // Které podmínky uživatel opravdu zadal
   function aktivni(p) {
@@ -88,7 +90,7 @@
             let r = 0;
             for (let q = 0; q < 4; q++) {
               if (vz && !p.stavy[q]) continue;
-              const x = q < 3 ? ps[q] * f : volni ? 0 : ps[3];
+              const x = q < 3 ? ps[q] * f : ps[3] * (volni ? clamp(D.oddel[s] * (u.vztah || 1)) : 1);
               r += x * (on('deti') ? deti(D, s, age, e, q, p.deti, u) : 1);
             }
             w *= r;
@@ -96,6 +98,7 @@
           if (on('postava')) {
             const x = u.postava || 1;
             w *= p.postava === 'svaly' ? clamp(D.posiluje[s][b][e] * x) * p.svalyPct / 100
+              : p.postava === 'posiluje' ? clamp(D.posiluje[s][b][e] * x)
               : p.postava === 'normalni' ? clamp(D.bmiNorm[s][b][e] * x)
                 : 1 - clamp(D.obezni[s][b][e] / x);
           }
@@ -128,7 +131,7 @@
       const d = par.map(u => Math.log(Math.max(pocet(D, p, akt, u), 1e-9) / n));
       lo += Math.min(0, ...d) ** 2; hi += Math.max(0, ...d) ** 2;
     }
-    // podíl „svaly jsou vidět“ je můj odhad (40 %, reálně asi 25–60 %)
+    // podíl „svaly jsou vidět“ je můj odhad: posuvník určuje střed, u výchozích 40 % to dá 25–60 %
     if (p.postava === 'svaly') { lo += Math.log(25 / 40) ** 2; hi += Math.log(Math.max(1, Math.min(60 / 40, 100 / p.svalyPct))) ** 2; }
     return [n * Math.exp(-Math.sqrt(lo)), Math.min(pocet(D, p, []), n * Math.exp(Math.sqrt(hi)))];
   }
@@ -152,7 +155,7 @@
     const add = (typ, zmena) => out.push({ typ, zmena, pridano: pocet(D, { ...p, ...zmena }) - n });
     if (p.vyskaOd != null) add('vyskaOd', { vyskaOd: p.vyskaOd - 5 });
     if (p.vyskaDo != null) add('vyskaDo', { vyskaDo: p.vyskaDo + 5 });
-    add('vek', { vekOd: Math.max(18, p.vekOd - 2), vekDo: Math.min(100, p.vekDo + 2) });
+    add('vek', { vekOd: Math.max(18, p.vekOd - 2), vekDo: Math.min(vekMax(p), p.vekDo + 2) });
     if (p.prijemOd > 0) add('prijemOd', { prijemOd: Math.max(0, p.prijemOd - 10000) });
     if (p.vzdelani > 0) add('vzdelani', { vzdelani: p.vzdelani - 1 });
     return out.filter(x => x.pridano >= 0.5).sort((a, b) => b.pridano - a.pridano);
@@ -160,6 +163,6 @@
 
   function obyvatel(D, kraj) { return kraj < 0 ? D.celkem.reduce((a, b) => a + b, 0) : D.celkem[kraj]; }
 
-  g.PartneriCalc = { pocet, rozmezi, trychtyr, cena, ustupky, aktivni, obyvatel, cdf, prijem, SD };
+  g.PartneriCalc = { pocet, rozmezi, trychtyr, cena, ustupky, aktivni, vekMax, obyvatel, cdf, prijem, SD };
   if (typeof module !== 'undefined') module.exports = g.PartneriCalc;
 })(globalThis);

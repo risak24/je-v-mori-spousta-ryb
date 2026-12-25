@@ -7,7 +7,7 @@ Zadáš, jakého partnera nebo partnerku hledáš, a appka odhadne, kolik takov�
 ## Vývoj
 - `src/` – stránka, výpočet (`calc.js`) a data (`data.js`, generovaná)
 - `node tools/sestavit.js` – složí `src/` do `partneri.html`
-- `node --test "tests/*.test.js"` – testy výpočtu
+- `node --test "tests/*.test.js"` – testy výpočtu a formuláře (formulář se zkouší v Edge na pozadí, bez Edge se přeskočí)
 
 ## Data
 Všechny zdroje jsou veřejné. Obnova: stáhni soubory do jedné složky pod uvedenými názvy a spusť
@@ -33,9 +33,9 @@ Sčítá přes věk (po roce) × kraj × vzdělání: počet lidí × podíly os
 
 - **Vzdělání** po 30. roce věku jde s ročníkem (sčítání 2021 posunuté o 5 let).
 - **Výška:** normální rozdělení. Odchylka 6,8 cm u mužů vychází z [měření vojáků 2000–2001](https://mmsl.cz/pdfs/mms/2003/05/05.pdf) (6,5–7,1), 6,2 cm u žen je předpoklad. „185 cm“ znamená 184,5 a víc. Ročníky po 1996 mají průměr ročníku 1996.
-- **Nežije s partnerem** je dopočtené tak, aby se nebilo s rodinným stavem. Kdo má partnera, ale nebydlí s ním, se počítá jako bez partnera.
-- **Příjem** = zaměstnanost × rozdělení mezd podle vzdělání, posunuté podle věku, pohlaví a kraje a zkalibrované na pásma mezd podle pohlaví (tabulka A11). Ověřeno na tabulkách A14 a A15. Mzdy jsou jen za úvazky od 30 hodin, podnikatelé se berou jako zaměstnanci, nepracující a lidé od 75 let mají nulu.
-- **Děti:** ženy podle věku, stavu a vzdělání ze sčítání. Muži jsou odhad z žen o 3 roky mladších, u mužů bez maturity zvýšený podle studie Nývlt 2019 ([VÚPSV](https://katalog.vupsv.cz/fulltext/vz_487.pdf), s. 19). Plány znají jen bezdětné 25–44 let; mimo tento věk se bere nejbližší skupina, ženy od 50 let „nemůže“.
-- **Svaly:** posiluje aspoň 2× týdně × podíl, na kterém jsou vidět. Výchozích 40 % je odhad autora bez zdroje, do rozmezí vstupuje jako 25–60 %.
+- **Nežije s partnerem** je dopočtené tak, aby se nebilo s rodinným stavem. Kdo má partnera, ale nebydlí s ním, se počítá jako bez partnera. Patří sem i manželé žijící mimo rodinu (4,9 % ženatých, 2,9 % vdaných, stejně pro každý věk).
+- **Příjem** = zaměstnanost × rozdělení mezd podle vzdělání, posunuté podle věku, pohlaví a kraje a zkalibrované na pásma mezd podle pohlaví (tabulka A11). Ověřeno na tabulkách A14 a A15. Mzdy jsou jen za úvazky od 30 hodin, podnikatelé se berou jako zaměstnanci, nepracující mají nulu, lidé od 75 let se nepočítají.
+- **Děti:** ženy podle věku, stavu a vzdělání ze sčítání. Muži jsou odhad z žen o 3 roky mladších, u mužů bez maturity zvýšený podle studie Nývlt 2019 ([VÚPSV](https://katalog.vupsv.cz/fulltext/vz_487.pdf), s. 19). Plány znají jen bezdětné 25–44 let; mladší se berou jako 25–29, starší se nepočítají.
+- **Svaly:** posiluje aspoň 2× týdně × podíl, na kterém jsou vidět. Výchozích 40 % je odhad autora bez zdroje, do rozmezí vstupuje jako 25–60 %; při posunutí se rozmezí posune ve stejném poměru. Volba „posiluje“ je jen z průzkumu, bez tohoto odhadu.
 - **Průzkumy** (posilování, BMI, kouření) neznají kraj. EHIS nerozlišuje vyučené a maturanty. Malé buňky věk × vzdělání se nepoužívají přímo, dělí se podle celkového poměru vzdělání.
 - **Rozmezí** je hrubý odhad nejistoty, ne interval spolehlivosti.

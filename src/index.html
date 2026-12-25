@@ -81,14 +81,14 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     <option value="0">nezáleží</option><option value="1">vyučení</option><option value="2" selected>maturita</option><option value="3">vysoká škola</option></select></div>
   <div><label class="l" for="postava">Postava</label><select name="postava" id="postava">
     <option value="any">nezáleží</option><option value="neobezni">bez obezity (BMI do 30)</option>
-    <option value="normalni">štíhlá až normální (BMI 18,5–25)</option><option value="svaly" selected>svaly (posiluje 2× týdně a víc)</option></select>
-    <div id="svalyBox" style="margin-top:10px"><label class="small" for="svalyPct">Na kolika z nich jsou svaly vidět: <b id="svalyVal"></b></label><button type="button" class="i" aria-label="Vysvětlení k podílu svalů" aria-expanded="false" aria-controls="hSvaly">i</button>
+    <option value="normalni">štíhlá až normální (BMI 18,5–25)</option><option value="posiluje">posiluje aspoň 2× týdně (průzkum)</option><option value="svaly" selected>má viditelné svaly (odhad)</option></select>
+    <div id="svalyBox" style="margin-top:10px"><label class="small" for="svalyPct">Kolik posilujících má svaly vidět: <b id="svalyVal"></b></label><button type="button" class="i" aria-label="Vysvětlení k podílu svalů" aria-expanded="false" aria-controls="hSvaly">i</button>
     <input type="range" id="svalyPct" name="svalyPct" min="10" max="100" step="5" value="40">
-    <p class="help" id="hSvaly" hidden>Průzkum říká jen to, kdo posiluje aspoň 2× týdně. Část z nich ale začíná, cvičí lehce nebo má svaly schované pod tukem. Výchozích 40 % je můj odhad, přesná data nejsou. Reálně to může být 25 až 60 %. Kdo chce vypracované břicho, ať dá 10 až 15 %.</p></div></div>
+    <p class="help" id="hSvaly" hidden>Průzkum říká jen to, kdo posiluje aspoň 2× týdně. Část z nich ale začíná, cvičí lehce nebo má svaly schované pod tukem. Výchozích 40 % je můj odhad, přesná data nejsou. Reálně to může být 25 až 60 %. Kdo chce vypracované břicho, ať dá 10 až 15 %. Bez odhadu se obejde volba „posiluje aspoň 2× týdně“.</p></div></div>
   <div><label class="l" for="prijemOd" style="display:inline-block">Hrubý měsíční příjem od</label><button type="button" class="i" aria-label="Vysvětlení k příjmu" aria-expanded="false" aria-controls="hPrijem">i</button>
     <div class="row"><input type="number" id="prijemOd" name="prijemOd" min="0" max="500000" step="5000" style="width:130px" placeholder="nezáleží"> Kč</div>
     <p class="small muted" id="cisty"></p>
-    <p class="help" id="hPrijem" hidden>Vychází z mezd zaměstnanců za rok 2025 podle věku, vzdělání, pohlaví a kraje. Kdo nepracuje, má v tomto výpočtu nulu. U podnikatelů příjem nikdo spolehlivě neměří, beru je jako zaměstnance.</p></div>
+    <p class="help" id="hPrijem" hidden>Vychází z mezd zaměstnanců za rok 2025 podle věku, vzdělání, pohlaví a kraje. Kdo nepracuje, má v tomto výpočtu nulu. Lidi od 75 let nepočítám, data o jejich mzdách nemám. U podnikatelů příjem nikdo spolehlivě neměří, beru je jako zaměstnance.</p></div>
   <fieldset><legend>Rodinný stav</legend>
     <label class="opt"><input type="checkbox" name="stav" value="0" checked> <span data-m="svobodný" data-f="svobodná"></span></label>
     <label class="opt"><input type="checkbox" name="stav" value="1" checked> <span data-m="rozvedený" data-f="rozvedená"></span></label>
@@ -98,11 +98,11 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     <select name="deti" id="deti"><option value="any">nezáleží</option><option value="ma">má děti</option><option value="nema">nemá děti</option>
     <option value="chce">nemá, ale chce je</option><option value="nechce">nemá a nechce nebo nemůže mít</option></select>
     <p class="small muted" id="detiInfo"></p>
-    <p class="help" id="hDeti" hidden>Kdo děti má, je u žen ze sčítání. U mužů se to nezjišťuje, dopočítávám je z žen o 3 roky mladších. Plány jsou z průzkumu bezdětných ve věku 25–44 let z roku 2025. „Chce“ zahrnuje i ty, kdo se bojí, že se jim to nesplní. Kdo neví, není ani v jedné skupině. Jestli chtějí další děti ti, kdo už nějaké mají, tu není.</p></div>
+    <p class="help" id="hDeti" hidden>Kdo děti má, je u žen ze sčítání. U mužů se to nezjišťuje, dopočítávám je z žen o 3 roky mladších. Plány jsou z průzkumu bezdětných ve věku 25–44 let z roku 2025, starší proto u plánů nepočítám. „Chce“ zahrnuje i ty, kdo se bojí, že se jim to nesplní. Kdo neví, není ani v jedné skupině. Jestli chtějí další děti ti, kdo už nějaké mají, tu není.</p></div>
   <fieldset><legend>Další</legend>
     <label class="opt"><input type="checkbox" name="jenVolni"> nežije s partnerem</label><button type="button" class="i" style="margin:0 10px 0 -8px" aria-label="Vysvětlení k životu s partnerem" aria-expanded="false" aria-controls="hVolni">i</button>
     <label class="opt"><input type="checkbox" name="nekurak"> <span data-m="nekuřák" data-f="nekuřačka"></span></label>
-    <p class="help" id="hVolni" hidden>Sčítání ví jen to, kdo s kým bydlí. Kdo někoho má, ale žije zvlášť, se tu počítá jako bez partnera. Opravdu nezadaných je proto méně.</p></fieldset>
+    <p class="help" id="hVolni" hidden>Sčítání ví jen to, kdo s kým bydlí. Kdo někoho má, ale žije zvlášť, se tu počítá jako bez partnera. Opravdu nezadaných je proto méně. Patří sem i manželé, kteří žijí odděleně; když je nechceš, odškrtni je v rodinném stavu.</p></fieldset>
 </form>
 <div class="stack">
   <section class="card" id="vysledek"><p id="co" class="muted"></p><div class="hero" id="n" aria-live="polite"></div><p id="roz"></p>
@@ -127,7 +127,8 @@ a{color:light-dark(#1c5cab,#86b6ef)}
       <li>Rodinný stav neznám podle vzdělání, takže třeba „svobodný s vysokou školou“ je méně přesné.</li>
       <li>Nekuřák je ten, kdo nekouří tabák. Může používat elektronické cigarety nebo nikotinové sáčky.</li>
       <li>Výška platí pro 18 let věku, takže vysokých starších lidí je ve skutečnosti o něco méně.</li>
-      <li>Rozmezí je hrubý odhad nejistoty, ne statistický interval spolehlivosti.</li>
+      <li>Rozmezí ukazuje, jak výsledek mění moje předpoklady. Není to statistický interval spolehlivosti a skutečnost může být i mimo něj.</li>
+      <li>Počítám, kolik takových lidí tu žije. Kolik z nich hledá partnera nebo by se jim líbilo tvoje zadání, z dat nepoznám.</li>
     </ul></details></section>
 </div></div>
 </main>
@@ -139,16 +140,16 @@ a{color:light-dark(#1c5cab,#86b6ef)}
   'use strict';
   const D = PARTNERI_DATA, C = PartneriCalc, $ = id => document.getElementById(id), form = $('f');
   const NAZEV = { zaklad: 'Pohlaví, věk a místo', vyska: 'Výška', vzdelani: 'Vzdělání', vztah: 'Vztah', postava: 'Postava', koureni: 'Nekouří', prijem: 'Příjem', deti: 'Děti' };
-  const TVRDA = { zaklad: 'tvrdá data', vyska: 'odhad', vzdelani: 'tvrdá data', vztah: 'tvrdá data', postava: 'hrubý odhad', koureni: 'průzkum', prijem: 'dopočet', deti: 'odhad' };
+  const TVRDA = { zaklad: 'tvrdá data', vyska: 'odhad', vzdelani: 'sčítání 2021', vztah: 'evidence', postava: 'průzkum', koureni: 'průzkum', prijem: 'dopočet', deti: 'odhad' };
   const ZDROJE = [
     ['Věk, pohlaví, kraj', 'tvrdá data', 'ČSÚ, stav k 31. 12. 2025', 'https://csu.gov.cz/produkty/spv_oby02_cr'],
-    ['Vzdělání', 'tvrdá data', 'ČSÚ, sčítání 2021', 'https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data'],
-    ['Rodinný stav', 'tvrdá data', 'Evidence k 1. 1. 2025 v Eurostatu, krajské rozdíly ze sčítání 2021', 'https://ec.europa.eu/eurostat/databrowser/view/demo_pjanmarsta/default/table'],
-    ['Nežije s partnerem', 'tvrdá data, dopočet pro kraje', 'Sčítání 2021 v Eurostatu', 'https://ec.europa.eu/eurostat/databrowser/view/cens_21fe_r2/default/table'],
+    ['Vzdělání', 'sčítání 2021, posunuté na rok 2025', 'ČSÚ, sčítání 2021', 'https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data'],
+    ['Rodinný stav', 'evidence, dopočet pro kraje', 'Evidence k 1. 1. 2025 v Eurostatu, krajské rozdíly ze sčítání 2021', 'https://ec.europa.eu/eurostat/databrowser/view/demo_pjanmarsta/default/table'],
+    ['Nežije s partnerem', 'dopočet ze sčítání', 'Sčítání 2021 v Eurostatu', 'https://ec.europa.eu/eurostat/databrowser/view/cens_21fe_r2/default/table'],
     ['Výška', 'odhad', 'Průměr podle ročníku: NCD-RisC. Rozptyl 6,8 cm u mužů podle měření vojáků, 6,2 cm u žen je předpoklad.', 'https://ourworldindata.org/grapher/average-height-by-year-of-birth'],
-    ['Posilování, BMI', 'hrubý odhad', 'Průzkum EHIS 2019, Eurostat', 'https://ec.europa.eu/eurostat/databrowser/view/hlth_ehis_pe9e/default/table'],
+    ['Posilování, BMI', 'průzkum, viditelné svaly hrubý odhad', 'Průzkum EHIS 2019, Eurostat', 'https://ec.europa.eu/eurostat/databrowser/view/hlth_ehis_pe9e/default/table'],
     ['Příjem', 'dopočet z tvrdých dat', 'ČSÚ, Struktura mezd zaměstnanců 2025, zaměstnanost 2025 z Eurostatu', 'https://csu.gov.cz/produkty/struktura-mezd-zamestnancu-2025'],
-    ['Má / nemá děti', 'ženy tvrdá data, muži odhad', 'ČSÚ, sčítání 2021', 'https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data'],
+    ['Má / nemá děti', 'ženy sčítání 2021, muži odhad', 'ČSÚ, sčítání 2021', 'https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data'],
     ['Chce / nechce děti', 'průzkum', 'Bezdětní 2025, Zpráva o rodině 2026 (VÚPSV), graf 7.2', 'https://mpsv.gov.cz/cms/documents/6cfcfeb9-c2bf-cf3b-74d4-8e1ef5afb8d7/Zpr%C3%A1va%20o%20rodin%C4%9B%202026.pdf'],
     ['Kouření', 'průzkum', 'SZÚ, NAUTA 2025, věkový profil z EHIS 2019', 'https://szu.gov.cz/wp-content/uploads/2026/05/Nauta-2025.pdf']
   ];
@@ -166,7 +167,7 @@ a{color:light-dark(#1c5cab,#86b6ef)}
   }
 
   // kdo napíše 1,85, myslí metry; kdo napíše příjem 39, myslí tisíce
-  const cm = x => x == null || x <= 0 ? null : x < 3 ? Math.round(x * 100) : x;
+  const cm = x => x == null || x <= 0 ? null : Math.round(x < 3 ? x * 100 : x);
   const kc = x => x == null || x <= 0 ? 0 : x < 1000 ? x * 1000 : x;
 
   // Zadání jako text adresy; z něj se čte aktuální i uložené zadání
@@ -176,11 +177,14 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     const mez = x => Math.round(Math.min(100, Math.max(18, x)));
     const stred = v('vekRezim') === 'stred', vek = mez(num('vek') ?? 18), tol = Math.round(Math.max(0, num('tol') ?? 0));
     const vekOd = stred ? mez(vek - tol) : mez(num('vekOd') ?? 18), vekDo = stred ? mez(vek + tol) : mez(num('vekDo') ?? 100);
-    return {
+    const p = {
       pohlavi: v('pohlavi'), vekOd, vekDo, kraj: Number(v('kraj')),
       vyskaOd: cm(num('vyskaOd')), vyskaDo: cm(num('vyskaDo')), vzdelani: Number(v('vzdelani')), postava: v('postava'), svalyPct: Number(v('svalyPct')), prijemOd: kc(num('prijemOd')), deti: v('deti'),
       stavy: ['0', '1', '2', '3'].map(x => q.getAll('stav').includes(x)), jenVolni: q.has('jenVolni'), nekurak: q.has('nekurak')
     };
+    // kde data končí dřív než zadaný věk, počítá se jen po jejich konec a stránka to napíše
+    const max = C.vekMax(p);
+    return { ...p, vekZadany: vekDo, vekDo: Math.min(vekDo, max), bezDat: vekOd > max ? (max === 44 ? 'deti' : 'prijem') : '' };
   }
 
   // Vyplní formulář z adresy. Prohlížeč sám zahodí hodnoty, které do polí nepatří.
@@ -215,11 +219,13 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     return fmt(n) + ' ' + (c === 1 ? jeden : c > 1 && c < 5 ? par : kdo);
   }
   const volba = (id, x) => [...$(id).options].find(o => o.value === String(x)).text;
+  const roky = (a, b) => b >= 100 ? `${a} a více let` : a === b ? `${a} let` : `${a}–${b} let`;
+  const vysledek = (n, p) => p.bezDat ? 'Bez dat' : sJednotkou(n, p);
   function popis(p) {
     const i = { M: 0, F: 1, X: 2 }[p.pohlavi], tvar = (m, z) => [m, z, `${m} / ${z}`][i];
     const st = [tvar('svobodný', 'svobodná'), tvar('rozvedený', 'rozvedená'), tvar('vdovec', 'vdova'), tvar('ženatý', 'vdaná')];
     return [
-      ['Hledám', ['muže', 'ženu', 'obojí'][i]], ['Věk', p.vekOd === p.vekDo ? `${p.vekOd} let` : `${p.vekOd}–${p.vekDo} let`], ['Kde', volba('kraj', p.kraj)],
+      ['Hledám', ['muže', 'ženu', 'obojí'][i]], ['Věk', roky(p.vekOd, p.bezDat ? p.vekZadany : p.vekDo)], ['Kde', volba('kraj', p.kraj)],
       ['Výška', p.vyskaOd == null && p.vyskaDo == null ? 'nezáleží' : [p.vyskaOd != null && `od ${p.vyskaOd}`, p.vyskaDo != null && `do ${p.vyskaDo}`].filter(Boolean).join(' ') + ' cm'],
       ['Vzdělání', p.vzdelani ? 'aspoň ' + volba('vzdelani', p.vzdelani) : 'nezáleží'],
       ['Postava', volba('postava', p.postava) + (p.postava === 'svaly' ? `, vidět na ${p.svalyPct} %` : '')],
@@ -234,38 +240,46 @@ a{color:light-dark(#1c5cab,#86b6ef)}
     const u = cti(ulozene), a = C.pocet(D, u), b = C.pocet(D, p), pa = popis(u), pb = popis(p), k = a && b ? Math.max(a, b) / Math.min(a, b) : 0;
     const rozdily = pa.map(([n, x], i) => [n, x, pb[i][1]]).filter(([, x, y]) => x !== y);
     $('porText').textContent = !rozdily.length ? 'Zadání jsou zatím stejná. Změň něco ve formuláři a uvidíš rozdíl.'
-      : !k ? 'Jednomu ze zadání neodpovídá nikdo.' : k < 1.05 ? 'Obě zadání vycházejí skoro stejně.' : `${b > a ? 'Současné' : 'Uložené'} zadání má ${nf1.format(k)}× víc lidí.`;
-    const roz = q => { const [lo, hi] = C.rozmezi(D, q); return `${fmt(lo)} až ${fmt(hi)}`; };
+      : u.bezDat || p.bezDat ? 'Pro věk v jednom ze zadání nemám data, porovnat je nejde.'
+      : !a && !b ? 'Ani jednomu zadání neodpovídá nikdo.' : !k ? 'Jednomu ze zadání neodpovídá nikdo.' : k < 1.05 ? 'Obě zadání vycházejí skoro stejně.' : `${b > a ? 'Současné' : 'Uložené'} zadání má ${nf1.format(k)}× víc lidí.`;
+    const roz = q => { if (q.bezDat) return '–'; const [lo, hi] = C.rozmezi(D, q); return `${fmt(lo)} až ${fmt(hi)}`; };
     const radek = (typ, bunky, trida) => { const tr = el('tr', trida); bunky.forEach(x => tr.append(el(typ, '', x))); return tr; };
-    $('porTab').replaceChildren(radek('th', ['', 'Uložené', 'Současné']), radek('td', ['Výsledek', sJednotkou(a, u), sJednotkou(b, p)], 'cislo'),
+    $('porTab').replaceChildren(radek('th', ['', 'Uložené', 'Současné']), radek('td', ['Výsledek', vysledek(a, u), vysledek(b, p)], 'cislo'),
       radek('td', ['Rozmezí', roz(u), roz(p)]), ...rozdily.map(r => radek('td', r)));
   }
 
   function kresli() {
     const p = cti(zapis()), oba = p.pohlavi === 'X', zena = p.pohlavi === 'F';
-    const [, , kdo] = tvary(p), roky = (a, b) => a === b ? `${a} let` : `${a}–${b} let`;
+    const [, , kdo] = tvary(p);
     document.querySelectorAll('[data-m]').forEach(e => e.textContent = oba ? `${e.dataset.m} / ${e.dataset.f}` : zena ? e.dataset.f : e.dataset.m);
     const stred = form.elements.vekRezim.value === 'stred';
     $('vekRozsah').hidden = stred; $('vekStred').hidden = !stred;
-    $('vekInfo').textContent = p.vekOd > p.vekDo ? 'Věk „od“ je větší než „do“.' : `Počítám ${roky(p.vekOd, p.vekDo)}. Nejméně 18.`;
+    const obraceny = p.vekOd > p.vekZadany, konec = p.deti === 'chce' || p.deti === 'nechce' ? 'o plánech na děti' : 'o mzdách';
+    $('vekInfo').textContent = obraceny ? 'Věk „od“ je větší než „do“.' : p.bezDat ? `Pro tento věk nemám data ${konec}.`
+      : `Počítám ${roky(p.vekOd, p.vekDo)}. ` + (p.vekDo < p.vekZadany ? `Pro starší nemám data ${konec}.` : 'Nejméně 18.');
     const vyska = [p.vyskaOd, p.vyskaDo].filter(x => x != null);
-    $('vyskaInfo').textContent = vyska.some(x => x < 120 || x > 230) ? 'Výška má být mezi 120 a 230 cm.'
+    const vyskaObracena = vyska.length === 2 && vyska[0] > vyska[1];
+    $('vyskaInfo').textContent = vyskaObracena ? 'Výška „od“ je větší než „do“.' : vyska.some(x => x < 120 || x > 230) ? 'Výška má být mezi 120 a 230 cm.'
       : ['vyskaOd', 'vyskaDo'].some(k => p[k] != null && p[k] !== Number(form.elements[k].value)) ? `Beru to jako ${vyska.join(' až ')} cm.` : 'Prázdné pole znamená bez omezení.';
-    $('detiInfo').textContent = ['chce', 'nechce'].includes(p.deti) && (p.vekOd < 25 || p.vekDo > 44) ? 'Průzkum plánů je jen pro 25–44 let, mimo ně je to hrubý odhad.' : '';
+    $('detiInfo').textContent = ['chce', 'nechce'].includes(p.deti) && p.vekOd < 25 ? 'Průzkum plánů začíná u 25 let, pro mladší je to hrubý odhad.' : '';
     $('svalyBox').hidden = p.postava !== 'svaly'; $('svalyVal').textContent = p.svalyPct + ' %';
     // čistá mzda 2025: pojistné 11,6 %, daň 15 % (23 % nad 139 671 Kč), sleva na poplatníka 2 570 Kč
     const h = p.prijemOd, dan = Math.max(0, h * 0.15 + Math.max(0, h - 139671) * 0.08 - 2570);
     $('cisty').textContent = h ? `${h !== Number(form.elements.prijemOd.value) ? `Beru to jako ${nf.format(h)} Kč. ` : ''}Zhruba ${nf.format(Math.round((h * 0.884 - dan) / 1000) * 1000)} Kč čistého bez dětí.` : 'Prázdné pole znamená, že nezáleží.';
     const n = C.pocet(D, p), [lo, hi] = C.rozmezi(D, p), obyv = C.obyvatel(D, p.kraj), t = C.trychtyr(D, p);
     const kde = p.kraj < 0 ? 'v celé ČR' : `v lokalitě ${D.kraje[p.kraj]}`;
-    $('co').textContent = `Tvým představám odpovídá ${kde} zhruba`;
-    $('n').textContent = sJednotkou(n, p); porovnej(p); doAdresy(); $('zprava').textContent = '';
+    $('co').textContent = p.bezDat ? 'Tohle spočítat neumím' : `Tvým představám odpovídá ${kde} zhruba`;
+    $('n').textContent = vysledek(n, p); porovnej(p); doAdresy(); $('zprava').textContent = '';
     $('n2').textContent = $('n').textContent;
-    $('roz').textContent = n >= 1 && !C.aktivni(p).length ? 'Je to přímo počet podle ČSÚ ke konci roku 2025, ne odhad.' : n >= 1 ? `Reálně spíš někde mezi ${fmt(lo)} a ${fmt(hi)}.`
-      : p.vekOd > p.vekDo ? 'Věk „od“ je větší než „do“.' : p.stavy.every(x => !x) ? 'Vyber aspoň jeden rodinný stav.'
-        : p.vyskaOd != null && p.vyskaDo != null && p.vyskaOd > p.vyskaDo ? 'Výška „od“ je větší než „do“.'
-          : p.jenVolni && !p.stavy.slice(0, 3).some(Boolean) ? 'Kdo žije v manželství, nemůže zároveň být bez partnera.' : 'Takhle přísně už nejspíš nikdo nezbyde.';
+    $('roz').textContent = obraceny ? 'Věk „od“ je větší než „do“.' : p.bezDat === 'deti' ? 'Průzkum plánů na děti končí u 44 let. Zvol nižší věk, nebo u dětí „nemá děti“.'
+      : p.bezDat ? 'Mzdy znám jen do 74 let. Zvol nižší věk, nebo smaž příjem.' : n >= 1 && !C.aktivni(p).length ? 'Je to přímo počet podle ČSÚ ke konci roku 2025, ne odhad.' : n >= 1 ? `Podle předpokladů to může být ${fmt(lo)} až ${fmt(hi)}.`
+      : p.stavy.every(x => !x) ? 'Vyber aspoň jeden rodinný stav.'
+        : vyskaObracena ? 'Výška „od“ je větší než „do“.' : 'Vychází méně než jeden člověk. Neznamená to, že nikdo takový není.';
 
+    if (p.bezDat) {
+      $('facts').replaceChildren(); $('funnel').replaceChildren(el('p', 'muted', 'Pro zadaný věk chybí data.'));
+      return $('cena').replaceChildren(el('p', 'muted', 'Pro zadaný věk chybí data.'));
+    }
     const tis = n / obyv * 1000, zVek = t[0].n ? n / t[0].n * 100 : 0;
     $('facts').replaceChildren(...[
       [n ? (tis >= 1 ? `${nf1.format(tis)} z 1 000` : `1 z ${fmt(obyv / n)}`) : '0 z 1 000', `náhodných lidí ${kde}, všech věků i pohlaví`],
@@ -274,7 +288,7 @@ a{color:light-dark(#1c5cab,#86b6ef)}
 
     $('funnel').replaceChildren(...t.map((x, i) => {
       const s = el('div', 'step'), top = el('div', 'top'), l = el('span', '', NAZEV[x.krok]), tr = el('div', 'track'), fi = el('div', 'fill');
-      l.append(el('span', 'tag', x.krok === 'vztah' && p.jenVolni ? 'dopočet' : TVRDA[x.krok])); top.append(l, el('b', '', fmt(x.n)));
+      l.append(el('span', 'tag', x.krok === 'vztah' && p.jenVolni ? 'dopočet' : p.postava === 'svaly' && x.krok === 'postava' ? 'hrubý odhad' : TVRDA[x.krok])); top.append(l, el('b', '', fmt(x.n)));
       fi.style.width = (t[0].n ? x.n / t[0].n * 100 : 0) + '%'; tr.append(fi); s.append(top, tr);
       if (i) s.title = `Po této podmínce zbývá ${nf1.format(t[i - 1].n ? x.n / t[i - 1].n * 100 : 0)} % z předchozího kroku`;
       return s;
@@ -297,9 +311,11 @@ a{color:light-dark(#1c5cab,#86b6ef)}
   }));
   // při přepnutí se rozsah převede; lichý rozdíl (30–35) nejde zapsat přesně, zaokrouhlí se na širší (32 ± 3)
   form.querySelectorAll('[name=vekRezim]').forEach(r => r.addEventListener('input', () => {
-    const E = form.elements, c = n => Number(E[n].value);
-    if (r.value === 'stred' && c('vekDo') >= c('vekOd')) { E.vek.value = Math.floor((c('vekOd') + c('vekDo')) / 2); E.tol.value = Math.ceil((c('vekDo') - c('vekOd')) / 2); }
-    if (r.value === 'rozsah') { E.vekOd.value = Math.max(18, c('vek') - c('tol')); E.vekDo.value = Math.min(100, c('vek') + c('tol')); }
+    // vychází z toho, co se počítalo před přepnutím, takže prázdná pole znamenají totéž co ve výpočtu
+    const E = form.elements, q = new URLSearchParams(zapis()); q.set('vekRezim', r.value === 'stred' ? 'rozsah' : 'stred');
+    const { vekOd: a, vekZadany: b } = cti(q.toString());
+    if (r.value === 'rozsah') { E.vekOd.value = a; E.vekDo.value = b; }
+    else if (b >= a) { E.vek.value = Math.floor((a + b) / 2); E.tol.value = Math.ceil((b - a) / 2); }
   }));
   form.addEventListener('input', kresli); form.addEventListener('submit', e => e.preventDefault());
   $('bUloz').addEventListener('click', () => { ulozene = zapis(); kresli(); $('zprava').textContent = 'Uloženo. Teď změň formulář, porovnání se počítá samo.'; });
@@ -313,7 +329,7 @@ a{color:light-dark(#1c5cab,#86b6ef)}
       const t = el('textarea'); t.value = odkaz; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove();
     }
     $('zprava').textContent = !ok ? 'Kopírování se nepovedlo. Zkopíruj adresu nahoře v prohlížeči, je v ní totéž.'
-      : 'Odkaz je zkopírovaný.' + (location.protocol === 'file:' ? ' Funguje jen na tomto počítači, protože appku máš jako soubor.' : '');
+      : 'Odkaz je zkopírovaný. Je v něm celé tvoje zadání.' + (location.protocol === 'file:' ? ' Funguje jen na tomto počítači, protože appku máš jako soubor.' : '');
   });
   $('vzhled').value = document.documentElement.style.colorScheme;
   $('vzhled').addEventListener('change', e => {
