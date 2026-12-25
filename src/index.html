@@ -45,7 +45,8 @@ a{color:light-dark(#1c5cab,#86b6ef)}
 <form class="card" id="f">
   <fieldset><legend>Hledám</legend>
     <label class="opt"><input type="radio" name="pohlavi" value="M" checked> muže</label>
-    <label class="opt"><input type="radio" name="pohlavi" value="F"> ženu</label></fieldset>
+    <label class="opt"><input type="radio" name="pohlavi" value="F"> ženu</label>
+    <label class="opt"><input type="radio" name="pohlavi" value="X"> obojí</label></fieldset>
   <fieldset><legend>Věk</legend><div class="row">
     <input type="number" name="vek" value="33" min="18" max="100" aria-label="Věk"> ±
     <input type="number" name="tol" value="2" min="0" max="50" aria-label="Tolerance věku v letech"> let</div>
@@ -131,15 +132,17 @@ a{color:light-dark(#1c5cab,#86b6ef)}
   }
 
   function kresli() {
-    const p = cti(), zena = p.pohlavi === 'F', kdo = zena ? 'žen' : 'mužů', roky = (a, b) => a === b ? `${a} let` : `${a}–${b} let`;
-    document.querySelectorAll('[data-m]').forEach(e => e.textContent = zena ? e.dataset.f : e.dataset.m);
+    const p = cti(), oba = p.pohlavi === 'X', zena = p.pohlavi === 'F';
+    // tvary pro 1, 2–4 a 5 a víc
+    const [jeden, par, kdo] = oba ? ['člověk', 'lidé', 'lidí'] : zena ? ['žena', 'ženy', 'žen'] : ['muž', 'muži', 'mužů'], roky = (a, b) => a === b ? `${a} let` : `${a}–${b} let`;
+    document.querySelectorAll('[data-m]').forEach(e => e.textContent = oba ? `${e.dataset.m} / ${e.dataset.f}` : zena ? e.dataset.f : e.dataset.m);
     $('vekInfo').textContent = `Počítám ${roky(p.vekOd, p.vekDo)}. Nejméně 18.`;
     $('svalyBox').hidden = p.postava !== 'svaly'; $('svalyVal').textContent = p.svalyPct + ' %';
     const n = C.pocet(D, p), [lo, hi] = C.rozmezi(D, p), obyv = C.obyvatel(D, p.kraj), t = C.trychtyr(D, p);
     const kde = p.kraj < 0 ? 'v celé ČR' : `v lokalitě ${D.kraje[p.kraj]}`;
     $('co').textContent = `Tvým představám odpovídá ${kde} zhruba`;
     const c5 = n > 0 && n < 1 ? 1 : rnd(n);
-    $('n').textContent = fmt(n) + ' ' + (c5 === 1 ? (zena ? 'žena' : 'muž') : c5 > 1 && c5 < 5 ? (zena ? 'ženy' : 'muži') : kdo);
+    $('n').textContent = fmt(n) + ' ' + (c5 === 1 ? jeden : c5 > 1 && c5 < 5 ? par : kdo);
     $('roz').textContent = n >= 1 ? `Reálně spíš někde mezi ${fmt(lo)} a ${fmt(hi)}.`
       : p.stavy.every(x => !x) ? 'Vyber aspoň jeden rodinný stav.'
         : p.vyskaOd != null && p.vyskaDo != null && p.vyskaOd > p.vyskaDo ? 'Výška „od“ je větší než „do“.'

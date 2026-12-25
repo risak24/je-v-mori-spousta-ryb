@@ -14,6 +14,12 @@ test('všechny pravděpodobnosti jsou v intervalu 0–1', () => {
   for (const t of ['volny', 'posiluje', 'bmiNorm', 'obezni', 'kouri']) for (const s of 'MF')
     for (const v of D[t][s].flat()) assert.ok(v >= 0 && v <= 1, `${t} ${v}`);
 });
+test('obojí je součet mužů a žen, rozmezí ho obklopuje', () => {
+  const p = { ...CHAT, jenVolni: true, nekurak: true }, x = { ...p, pohlavi: 'X' };
+  near(C.pocet(D, x), C.pocet(D, p) + C.pocet(D, { ...p, pohlavi: 'F' }), 1e-12);
+  const [lo, hi] = C.rozmezi(D, x), n = C.pocet(D, x);
+  assert.ok(lo < n && n < hi);
+});
 test('distribuční funkce', () => {
   near(C.cdf(0), 0.5, 1e-6); near(C.cdf(1.96), 0.9750021, 1e-5); near(C.cdf(-1), 0.1586553, 1e-5);
 });

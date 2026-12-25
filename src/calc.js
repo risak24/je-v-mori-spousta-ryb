@@ -28,6 +28,8 @@
   // Počet lidí; `jen` = které podmínky použít, `u` = posuny pro odhad rozmezí
   function pocet(D, p, jen, u) {
     jen = jen || aktivni(p); u = u || {};
+    // 'X' = muži i ženy, součet obou
+    if (p.pohlavi === 'X') return pocet(D, { ...p, pohlavi: 'M' }, jen, u) + pocet(D, { ...p, pohlavi: 'F' }, jen, u);
     const on = f => jen.includes(f), s = p.pohlavi, sd = SD[s] + (u.sd || 0);
     const kraje = p.kraj < 0 ? D.kraje.map((_, i) => i) : [p.kraj];
     let sum = 0;
